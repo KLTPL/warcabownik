@@ -14,6 +14,7 @@ async function main() {
 
   await prisma.move.deleteMany();
   await prisma.game.deleteMany();
+  await prisma.friendship.deleteMany();
   await prisma.user.deleteMany();
 
   console.log("Wyczyszczono stare dane.");
@@ -37,7 +38,44 @@ async function main() {
     },
   });
 
-  console.log(`Utworzono użytkowników: ${user1.username}, ${aiBot.username}`);
+  const friend = await prisma.user.create({
+    data: {
+      email: "przyjaciel@example.com",
+      username: "DamkaPro",
+      passwordHash: defaultPasswordHash,
+    },
+  });
+
+  const rival = await prisma.user.create({
+    data: {
+      email: "rywal@example.com",
+      username: "BijeWszystko",
+      passwordHash: defaultPasswordHash,
+    },
+  });
+
+  console.log(
+    `Utworzono użytkowników: ${user1.username}, ${aiBot.username}, ${friend.username}, ${rival.username}`,
+  );
+
+  // Mirrors pairKey() in src/friends/friendship.utils.ts.
+  const pairKey = (a: string, b: string) => [a, b].sort().join(":");
+  await prisma.friendship.createMany({
+    data: [
+      {
+        pairKey: pairKey(user1.id, friend.id),
+        requesterId: user1.id,
+        addresseeId: friend.id,
+        status: "ACCEPTED",
+      },
+      {
+        pairKey: pairKey(rival.id, user1.id),
+        requesterId: rival.id,
+        addresseeId: user1.id,
+        status: "PENDING",
+      },
+    ],
+  });
 
   const initialBoard = [
     [0, 2, 0, 2, 0, 2, 0, 2],

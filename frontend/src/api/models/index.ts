@@ -7,8 +7,14 @@
  */
 
 export * from './accessTokenResponseDto';
+export * from './blockedUserDto';
+export * from './blockedUserListDto';
 export * from './createAiGameDto';
 export * from './createAiGameDtoSide';
+export * from './friendDto';
+export * from './friendListDto';
+export * from './friendRequestDto';
+export * from './friendRequestsDto';
 export * from './gameControllerGetHistoryParams';
 export * from './gameHistoryItemDto';
 export * from './gameHistoryItemDtoBlackPlayerId';
@@ -19,6 +25,7 @@ export * from './gameResponseDto';
 export * from './gameResponseDtoStatus';
 export * from './loginDto';
 export * from './loginResponseDto';
+export * from './meDto';
 export * from './mfaVerifyDto';
 export * from './paginatedGameHistoryDto';
 export * from './passkeyDto';
@@ -30,10 +37,14 @@ export * from './passkeyOptionsResponseDtoOptions';
 export * from './passkeyRegisterDto';
 export * from './passkeyRegisterDtoResponse';
 export * from './passkeyRenameDto';
+export * from './publicUserDto';
 export * from './recoveryCodesResponseDto';
 export * from './registerDto';
+export * from './relationStatus';
 export * from './secondFactorCodeDto';
 export * from './securityStatusDto';
+export * from './sendFriendRequestDto';
 export * from './totpCodeDto';
 export * from './totpSetupResponseDto';
 export * from './userEntity';
+export * from './userRelationDto';

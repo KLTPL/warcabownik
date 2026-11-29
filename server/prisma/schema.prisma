@@ -37,6 +37,9 @@ model User {
 
   gamesAsWhite Game[] @relation("WhitePlayer")
   gamesAsBlack Game[] @relation("BlackPlayer")
+
+  friendshipsRequested Friendship[] @relation("FriendshipsRequested")
+  friendshipsReceived  Friendship[] @relation("FriendshipsReceived")
 }
 
 model RecoveryCode {
@@ -84,6 +87,24 @@ model WebAuthnChallenge {
   @@index([expiresAt])
 }
 
+/// One row per user pair. PENDING: requester asked addressee. ACCEPTED: friends.
+/// BLOCKED: requester blocked addressee.
+model Friendship {
+  id          String           @id @default(uuid())
+  /// Both user ids, sorted and joined, so a pair can only ever have one row.
+  pairKey     String           @unique
+  requesterId String
+  requester   User             @relation("FriendshipsRequested", fields: [requesterId], references: [id], onDelete: Cascade)
+  addresseeId String
+  addressee   User             @relation("FriendshipsReceived", fields: [addresseeId], references: [id], onDelete: Cascade)
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([requesterId, status])
+  @@index([addresseeId, status])
+}
+
 model Game {
   id        String   @id @default(uuid())
   createdAt DateTime @default(now())
@@ -126,4 +147,10 @@ enum GameStatus {
   FINISHED
   DRAW
   ABANDONED
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  BLOCKED
 }

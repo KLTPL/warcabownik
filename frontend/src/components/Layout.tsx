@@ -1,5 +1,5 @@
 import { Outlet, Link, useNavigate, useLocation } from "react-router-dom";
-import { Crown, LogIn, History, LayoutDashboard, Sun, Moon } from "lucide-react";
+import { Crown, LogIn, History, LayoutDashboard, Sun, Moon, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
@@ -8,6 +8,8 @@ import { useServiceWarmup } from "@/hooks/useServiceWarmup";
 import { WarmupBanner } from "@/components/WarmupBanner";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { AccountMenu } from "@/components/AccountMenu";
+import { useFriendNotifications } from "@/hooks/useFriendNotifications";
+import { useFriendsControllerListRequests } from "@/api/endpoints/friends/friends";
 
 export function Layout() {
   const { isLoggedIn } = useAuth();
@@ -16,6 +18,11 @@ export function Layout() {
   const location = useLocation();
   const warmupPhase = useServiceWarmup();
   const { t } = useTranslation();
+  useFriendNotifications();
+  const { data: friendRequests } = useFriendsControllerListRequests({
+    query: { enabled: isLoggedIn },
+  });
+  const pendingRequests = friendRequests?.incoming.length ?? 0;
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground antialiased">
@@ -60,6 +67,29 @@ export function Layout() {
                   >
                     <History className="w-4 h-4" />
                     <span className="hidden sm:inline">{t("nav.history")}</span>
+                  </Button>
+
+                  <Button
+                    variant={location.pathname.startsWith("/friends") ? "secondary" : "ghost"}
+                    size="sm"
+                    className="relative gap-2"
+                    onClick={() => navigate("/friends")}
+                    aria-label={
+                      pendingRequests > 0
+                        ? t("nav.friendsWithRequests", { count: pendingRequests })
+                        : undefined
+                    }
+                  >
+                    <Users className="w-4 h-4" />
+                    <span className="hidden sm:inline">{t("nav.friends")}</span>
+                    {pendingRequests > 0 && (
+                      <span
+                        aria-hidden
+                        className="absolute -top-1 -right-1 flex min-w-4 h-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground"
+                      >
+                        {pendingRequests}
+                      </span>
+                    )}
                   </Button>
                 </nav>
 

@@ -1,0 +1,68 @@
+import { Ban, Loader2, UserMinus, Users } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { ErrorAlert } from "@/components/ErrorAlert";
+import { ConfirmAction } from "@/components/friends/ConfirmAction";
+import { SectionCard } from "@/components/friends/SectionCard";
+import { UserListItem } from "@/components/friends/UserListItem";
+import { formatDate } from "@/components/friends/formatDate";
+import { useFriendActions } from "@/hooks/useFriendActions";
+import { useFriendsControllerList } from "../../api/endpoints/friends/friends";
+
+/** Accepted friends, each removable or blockable. */
+export function FriendsListCard() {
+  const { t, i18n } = useTranslation();
+  const actions = useFriendActions();
+  const { data, isLoading } = useFriendsControllerList();
+
+  const renderList = () => {
+    if (isLoading || !data) {
+      return <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />;
+    }
+    if (data.friends.length === 0) {
+      return (
+        <p className="text-sm text-muted-foreground">
+          {t("friends.noFriends")}
+        </p>
+      );
+    }
+    return (
+      <ul className="space-y-2">
+        {data.friends.map(({ user, since }) => (
+          <UserListItem
+            key={user.id}
+            username={user.username}
+            subtitle={t("friends.friendsSince", {
+              date: formatDate(since, i18n.language),
+            })}
+          >
+            <ConfirmAction
+              icon={UserMinus}
+              label={t("friends.removeNamed", { username: user.username })}
+              confirmLabel={t("friends.remove")}
+              isBusy={actions.isBusy("remove", user.id)}
+              onConfirm={() => void actions.remove(user.id)}
+            />
+            <ConfirmAction
+              icon={Ban}
+              label={t("friends.blockNamed", { username: user.username })}
+              confirmLabel={t("friends.block")}
+              isBusy={actions.isBusy("block", user.id)}
+              onConfirm={() => void actions.block(user.id)}
+            />
+          </UserListItem>
+        ))}
+      </ul>
+    );
+  };
+
+  return (
+    <SectionCard
+      icon={Users}
+      title={t("friends.listTitle")}
+      description={t("friends.listDescription")}
+    >
+      {renderList()}
+      <ErrorAlert code={actions.error} />
+    </SectionCard>
+  );
+}
