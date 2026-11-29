@@ -38,27 +38,6 @@ export function Layout() {
 
           {/* Navigation & Actions */}
           <div className="flex shrink-0 items-center gap-1 sm:gap-4">
-            {/* Language toggle */}
-            <LanguageToggle />
-
-            {/* Theme toggle */}
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleTheme}
-              aria-label={
-                theme === "dark"
-                  ? t("nav.switchToLight")
-                  : t("nav.switchToDark")
-              }
-            >
-              {theme === "dark" ? (
-                <Sun className="w-4 h-4" />
-              ) : (
-                <Moon className="w-4 h-4" />
-              )}
-            </Button>
-
             {isLoggedIn ? (
               <>
                 {/* Navigation links for logged-in users */}
@@ -96,6 +75,27 @@ export function Layout() {
                 </Button>
               </Link>
             )}
+
+            {/* Theme toggle */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggleTheme}
+              aria-label={
+                theme === "dark"
+                  ? t("nav.switchToLight")
+                  : t("nav.switchToDark")
+              }
+            >
+              {theme === "dark" ? (
+                <Sun className="w-4 h-4" />
+              ) : (
+                <Moon className="w-4 h-4" />
+              )}
+            </Button>
+
+            {/* Language toggle last: it stays put when a switch changes the label widths */}
+            <LanguageToggle />
           </div>
         </div>
       </header>
