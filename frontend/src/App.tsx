@@ -10,6 +10,8 @@ import { GameHistory } from "./pages/GameHistory";
 import { OAuthSuccess } from "./pages/OAuthSuccess";
 import { TwoFactor } from "./pages/TwoFactor";
 import { Security } from "./pages/Security";
+import { Friends } from "./pages/Friends";
+import { AddFriend } from "./pages/AddFriend";
 
 export default function App() {
   return (
@@ -26,6 +28,8 @@ export default function App() {
                 <Route path="oauth-success" element={<OAuthSuccess />} />
                 <Route path="game/:id" element={<Game />} />
                 <Route path="history" element={<GameHistory />} />
+                <Route path="friends" element={<Friends />} />
+                <Route path="friends/add/:username" element={<AddFriend />} />
               </Route>
             </Routes>
           </BrowserRouter>

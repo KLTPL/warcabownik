@@ -1,5 +1,5 @@
 import { Outlet, Link, useNavigate, useLocation } from "react-router-dom";
-import { Crown, LogIn, History, LayoutDashboard, Sun, Moon } from "lucide-react";
+import { Crown, LogIn, History, LayoutDashboard, Sun, Moon, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
@@ -60,6 +60,16 @@ export function Layout() {
                   >
                     <History className="w-4 h-4" />
                     <span className="hidden sm:inline">{t("nav.history")}</span>
+                  </Button>
+
+                  <Button
+                    variant={location.pathname.startsWith("/friends") ? "secondary" : "ghost"}
+                    size="sm"
+                    className="gap-2"
+                    onClick={() => navigate("/friends")}
+                  >
+                    <Users className="w-4 h-4" />
+                    <span className="hidden sm:inline">{t("nav.friends")}</span>
                   </Button>
                 </nav>
 

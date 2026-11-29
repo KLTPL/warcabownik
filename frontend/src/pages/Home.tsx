@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card,CardContent,CardDescription,CardHeader,CardTitle} from "@/components/ui/card";
 import { useAuth } from "@/context/auth-context";
 import { GameHistoryList } from "@/components/GameHistoryList";
+import { FriendsSummaryCard } from "@/components/friends/FriendsSummaryCard";
 import { useGameControllerGetHistory, useGameControllerCreateAiGame } from "../api/endpoints/game/game";
 import { CreateAiGameDtoSide } from "../api/models";
 
@@ -244,6 +245,8 @@ export function Home() {
           </Button>
         </CardContent>
       </Card>
+
+      <FriendsSummaryCard />
     </div>
   );
 }
