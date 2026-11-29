@@ -9,6 +9,7 @@ import { FriendsService } from "./friends.service";
 import { FriendBlocksService } from "./friend-blocks.service";
 import { RelationStatus } from "./dto/friends-responses.dto";
 import { pairKey } from "./friendship.utils";
+import type { FriendsGateway } from "./friends.gateway";
 
 const ALICE = { id: "alice", username: "Alice" };
 const BOB = { id: "bob", username: "Bob" };
@@ -16,11 +17,22 @@ const BOB = { id: "bob", username: "Bob" };
 let fake: ReturnType<typeof createFakeFriendsPrisma>;
 let friends: FriendsService;
 let blocks: FriendBlocksService;
+let notify: {
+  requestReceived: jest.Mock;
+  requestAccepted: jest.Mock;
+  changed: jest.Mock;
+};
 
 beforeEach(() => {
   fake = createFakeFriendsPrisma([user("alice", "Alice"), user("bob", "Bob")]);
-  friends = new FriendsService(fake.prisma);
-  blocks = new FriendBlocksService(fake.prisma);
+  notify = {
+    requestReceived: jest.fn(),
+    requestAccepted: jest.fn(),
+    changed: jest.fn(),
+  };
+  const gateway = notify as unknown as FriendsGateway;
+  friends = new FriendsService(fake.prisma, gateway);
+  blocks = new FriendBlocksService(fake.prisma, gateway);
 });
 
 const incomingId = async (me: string) =>
@@ -276,5 +288,68 @@ describe("blocking", () => {
     await expect(friends.lookup("bob", "Alice")).resolves.toMatchObject({
       status: RelationStatus.NONE,
     });
+  });
+});
+
+describe("live notifications", () => {
+  it("tells the recipient about a new request, with the sender's public data", async () => {
+    await friends.sendRequest("alice", "Bob");
+
+    expect(notify.requestReceived).toHaveBeenCalledWith("bob", {
+      requestId: await incomingId("bob"),
+      from: ALICE,
+    });
+  });
+
+  it("tells the sender when their request is accepted", async () => {
+    await friends.sendRequest("alice", "Bob");
+    await friends.acceptRequest("bob", await incomingId("bob"));
+
+    expect(notify.requestAccepted).toHaveBeenCalledWith("alice", {
+      friend: BOB,
+    });
+  });
+
+  it("tells the original sender when a reverse request auto-accepts", async () => {
+    await friends.sendRequest("bob", "Alice");
+    await friends.sendRequest("alice", "Bob");
+
+    expect(notify.requestAccepted).toHaveBeenCalledWith("bob", {
+      friend: ALICE,
+    });
+  });
+
+  it("tells the other party about a decline, cancel, removal, block and unblock", async () => {
+    await friends.sendRequest("alice", "Bob");
+    await friends.deleteRequest("bob", await incomingId("bob"));
+    expect(notify.changed).toHaveBeenLastCalledWith("alice");
+
+    await friends.sendRequest("alice", "Bob");
+    const sentId = (await friends.listRequests("alice")).outgoing[0].id;
+    await friends.deleteRequest("alice", sentId);
+    expect(notify.changed).toHaveBeenLastCalledWith("bob");
+
+    await friends.sendRequest("alice", "Bob");
+    await friends.acceptRequest("bob", await incomingId("bob"));
+    await friends.removeFriend("alice", "bob");
+    expect(notify.changed).toHaveBeenLastCalledWith("bob");
+
+    await blocks.block("alice", "bob");
+    expect(notify.changed).toHaveBeenLastCalledWith("bob");
+    await blocks.unblock("alice", "bob");
+    expect(notify.changed).toHaveBeenLastCalledWith("bob");
+    expect(notify.changed).toHaveBeenCalledTimes(5);
+  });
+
+  it("sends nothing when the change is refused", async () => {
+    await friends.sendRequest("alice", "Bob");
+    notify.requestReceived.mockClear();
+
+    await expect(friends.sendRequest("alice", "Bob")).rejects.toThrow();
+    await expect(friends.removeFriend("alice", "bob")).rejects.toThrow();
+    await expect(blocks.unblock("alice", "bob")).rejects.toThrow();
+
+    expect(notify.requestReceived).not.toHaveBeenCalled();
+    expect(notify.changed).not.toHaveBeenCalled();
   });
 });

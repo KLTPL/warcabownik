@@ -4,13 +4,44 @@
 // package.json). Under this project's "nodenext" module resolution, any file
 // that value-imports from it (not just types) compiles to a native ESM
 // `require()`/`import` that ts-jest's CommonJS test runtime can't load. Since
-// the only runtime (non type-only) export any backend code needs from the
-// shared package is the `Side` enum, this shim re-declares just that here,
-// under a package boundary jest can execute as CommonJS.
+// the only runtime (non type-only) exports backend code needs from the
+// shared package are the `Side` and `SocketEvents` enums, this shim
+// re-declares just those here, under a package boundary jest can execute as
+// CommonJS. Keep their values identical to packages/shared/src/index.ts.
 export enum Side {
   WHITE = "WHITE",
   BLACK = "BLACK",
 }
+
+export enum SocketEvents {
+  JOIN_GAME = "JOIN_GAME",
+  SEND_PLAYER_MOVE = "SEND_PLAYER_MOVE",
+  GAME_STATE_UPDATE = "GAME_STATE_UPDATE",
+  MOVE_ERROR = "MOVE_ERROR",
+  FRIEND_REQUEST_RECEIVED = "FRIEND_REQUEST_RECEIVED",
+  FRIEND_REQUEST_ACCEPTED = "FRIEND_REQUEST_ACCEPTED",
+  FRIENDS_CHANGED = "FRIENDS_CHANGED",
+  EXCEPTION = "exception",
+}
+
+export interface FriendUser {
+  id: string;
+  username: string;
+}
+
+export interface FriendRequestReceivedPayload {
+  requestId: string;
+  from: FriendUser;
+}
+
+export interface FriendRequestAcceptedPayload {
+  friend: FriendUser;
+}
+
+export type NotificationServerToClientEvents = Record<
+  string,
+  (...args: never[]) => void
+>;
 
 export type GameStatus = "IN_PROGRESS" | "FINISHED" | "DRAW" | "ABANDONED";
 

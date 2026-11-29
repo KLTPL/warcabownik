@@ -7,10 +7,14 @@ import { FriendshipStatus } from "generated/prisma/enums";
 import { PrismaService } from "src/prisma/prisma.service";
 import { BlockedUserListDto } from "./dto/friends-responses.dto";
 import { pairKey, PUBLIC_USER_SELECT } from "./friendship.utils";
+import { FriendsGateway } from "./friends.gateway";
 
 @Injectable()
 export class FriendBlocksService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notify: FriendsGateway,
+  ) {}
 
   async list(me: string): Promise<BlockedUserListDto> {
     const rows = await this.prisma.friendship.findMany({
@@ -55,6 +59,8 @@ export class FriendBlocksService {
       create: { pairKey: key, ...blocked },
       update: blocked,
     });
+    // Tells them only to refetch; the block itself stays hidden from them.
+    this.notify.changed(userId);
   }
 
   async unblock(me: string, userId: string): Promise<void> {
@@ -66,5 +72,6 @@ export class FriendBlocksService {
       },
     });
     if (count === 0) throw new NotFoundException("BlockNotFound");
+    this.notify.changed(userId);
   }
 }

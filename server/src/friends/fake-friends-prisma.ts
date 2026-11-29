@@ -94,7 +94,15 @@ export function createFakeFriendsPrisma(initialUsers: User[]) {
     return Promise.resolve(Object.fromEntries(picked) as Partial<User>);
   };
 
-  const userDelegate = { findUnique: findUser, findFirst: findUser };
+  const userDelegate = {
+    findUnique: findUser,
+    findFirst: findUser,
+    findUniqueOrThrow: async (args: Args & { select?: Where }) => {
+      const found = await findUser(args);
+      if (!found) throw new Error("Fake: no such user");
+      return found;
+    },
+  };
 
   const friendshipDelegate = {
     findUnique: ({ where, include }: Args) => {

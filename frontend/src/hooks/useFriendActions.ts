@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getApiErrorCode } from "@/lib/apiError";
+import { invalidateFriendQueries } from "@/lib/friendQueries";
 import {
   friendsControllerAcceptRequest,
   friendsControllerBlock,
@@ -37,9 +38,7 @@ export function useFriendActions() {
       return null;
     } finally {
       setBusy(null);
-      await queryClient.invalidateQueries({
-        predicate: (query) => String(query.queryKey[0]).startsWith("/friends"),
-      });
+      await invalidateFriendQueries(queryClient);
     }
   };
 

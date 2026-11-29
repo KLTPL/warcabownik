@@ -8,7 +8,8 @@
     "backToDashboard": "Back to Dashboard",
     "refresh": "Refresh",
     "view": "View",
-    "or": "Or"
+    "or": "Or",
+    "closeNotification": "Close notification"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -21,7 +22,9 @@
     "footer": "© {{year}} Warcabownik. Built with NestJS, React & PyTorch AI.",
     "security": "Security",
     "account": "Account",
-    "friends": "Friends"
+    "friends": "Friends",
+    "friendsWithRequests_one": "Friends, {{count}} new request",
+    "friendsWithRequests_other": "Friends, {{count}} new requests"
   },
   "warmup": {
     "waking": "Waking up the servers (free hosting). The first load can take up to a minute…",
@@ -206,7 +209,12 @@
     "requestPending": "Friend request pending.",
     "sendRequest": "Send friend request",
     "acceptTheirRequest": "Accept their request",
-    "goToFriends": "Go to friends"
+    "goToFriends": "Go to friends",
+    "view": "View",
+    "toastRequestTitle": "New friend request",
+    "toastRequestBody": "{{username}} wants to be your friend.",
+    "toastAcceptedTitle": "Friend request accepted",
+    "toastAcceptedBody": "{{username}} is now your friend."
   },
   "errors": {
     "InvalidCredentials": "Wrong email or password",

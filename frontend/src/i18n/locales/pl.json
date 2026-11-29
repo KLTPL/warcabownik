@@ -8,7 +8,8 @@
     "backToDashboard": "Powrót do panelu",
     "refresh": "Odśwież",
     "view": "Zobacz",
-    "or": "Lub"
+    "or": "Lub",
+    "closeNotification": "Zamknij powiadomienie"
   },
   "nav": {
     "dashboard": "Panel",
@@ -21,7 +22,11 @@
     "footer": "© {{year}} Warcabownik. Zbudowane z NestJS, React i PyTorch AI.",
     "security": "Bezpieczeństwo",
     "account": "Konto",
-    "friends": "Znajomi"
+    "friends": "Znajomi",
+    "friendsWithRequests_one": "Znajomi, {{count}} nowe zaproszenie",
+    "friendsWithRequests_few": "Znajomi, {{count}} nowe zaproszenia",
+    "friendsWithRequests_many": "Znajomi, {{count}} nowych zaproszeń",
+    "friendsWithRequests_other": "Znajomi, {{count}} nowego zaproszenia"
   },
   "warmup": {
     "waking": "Budzenie serwerów (darmowy hosting). Pierwsze ładowanie może potrwać do minuty…",
@@ -214,7 +219,12 @@
     "requestPending": "Zaproszenie oczekuje.",
     "sendRequest": "Wyślij zaproszenie",
     "acceptTheirRequest": "Akceptuj zaproszenie",
-    "goToFriends": "Przejdź do znajomych"
+    "goToFriends": "Przejdź do znajomych",
+    "view": "Zobacz",
+    "toastRequestTitle": "Nowe zaproszenie do znajomych",
+    "toastRequestBody": "{{username}} chce zostać Twoim znajomym.",
+    "toastAcceptedTitle": "Zaproszenie przyjęte",
+    "toastAcceptedBody": "{{username}} jest teraz Twoim znajomym."
   },
   "errors": {
     "InvalidCredentials": "Nieprawidłowy e-mail lub hasło",

@@ -5,6 +5,11 @@ export enum SocketEvents {
   SEND_PLAYER_MOVE = "SEND_PLAYER_MOVE",
   GAME_STATE_UPDATE = "GAME_STATE_UPDATE",
   MOVE_ERROR = "MOVE_ERROR",
+  // `/notifications` namespace: pushed to the user a friends change affects.
+  FRIEND_REQUEST_RECEIVED = "FRIEND_REQUEST_RECEIVED",
+  FRIEND_REQUEST_ACCEPTED = "FRIEND_REQUEST_ACCEPTED",
+  /** Anything else that changed the user's friends, requests or blocks. */
+  FRIENDS_CHANGED = "FRIENDS_CHANGED",
   // Emitted by the gateway's exception filter; the name is fixed by NestJS.
   EXCEPTION = "exception",
 }
@@ -49,6 +54,32 @@ export interface WsExceptionPayload {
 export interface ServerToClientEvents {
   [SocketEvents.GAME_STATE_UPDATE]: (game: GameState) => void;
   [SocketEvents.MOVE_ERROR]: (error: { message: string }) => void;
+  [SocketEvents.EXCEPTION]: (error: WsExceptionPayload) => void;
+}
+
+// Friends notifications (`/notifications` namespace, server → client only)
+export interface FriendUser {
+  id: string;
+  username: string;
+}
+
+export interface FriendRequestReceivedPayload {
+  requestId: string;
+  from: FriendUser;
+}
+
+export interface FriendRequestAcceptedPayload {
+  friend: FriendUser;
+}
+
+export interface NotificationServerToClientEvents {
+  [SocketEvents.FRIEND_REQUEST_RECEIVED]: (
+    payload: FriendRequestReceivedPayload,
+  ) => void;
+  [SocketEvents.FRIEND_REQUEST_ACCEPTED]: (
+    payload: FriendRequestAcceptedPayload,
+  ) => void;
+  [SocketEvents.FRIENDS_CHANGED]: () => void;
   [SocketEvents.EXCEPTION]: (error: WsExceptionPayload) => void;
 }
 
