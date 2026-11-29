@@ -1,7 +1,12 @@
-import { ConflictException, Injectable } from "@nestjs/common";
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { randomInt } from "node:crypto";
 import { Prisma } from "generated/prisma/client";
 import { PrismaService } from "src/prisma/prisma.service";
+import { uniqueViolationConstraint } from "src/prisma/prisma-errors";
 import { UserEntity } from "./entities/user.entity";
 import { NewOAuthUser, OAuthUserDetails } from "src/auth/auth.types";
 
@@ -15,6 +20,15 @@ export class UserService {
 
   async findByEmail(email: string) {
     return await this.prisma.user.findUnique({ where: { email } });
+  }
+
+  async getMe(id: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: { id: true, username: true, email: true },
+    });
+    if (!user) throw new NotFoundException("UserNotFound");
+    return user;
   }
 
   async findByGoogleId(googleId: string) {
@@ -76,29 +90,10 @@ function withRandomSuffix(username: string): string {
   return username.slice(0, USERNAME_MAX_LENGTH - suffix.length) + suffix;
 }
 
-/**
- * Names the User field whose unique constraint the error tripped, or null if
- * it isn't a unique violation on username/email. With the pg driver adapter
- * Prisma doesn't fill `meta.target`; the adapter reports the constraint as
- * `{ index: "User_email_key" }` or `{ fields: ["email"] }`.
- */
+/** Names the User field whose unique constraint the error tripped, if any. */
 function uniqueViolationField(error: unknown): "username" | "email" | null {
-  if (
-    !(error instanceof Prisma.PrismaClientKnownRequestError) ||
-    error.code !== "P2002"
-  ) {
-    return null;
-  }
-  const meta = error.meta as
-    | {
-        driverAdapterError?: {
-          cause?: { constraint?: { index?: string; fields?: string[] } };
-        };
-      }
-    | undefined;
-  const constraint = meta?.driverAdapterError?.cause?.constraint;
-  const name = constraint?.index ?? constraint?.fields?.join(",") ?? "";
-  if (name.includes("username")) return "username";
-  if (name.includes("email")) return "email";
+  const name = uniqueViolationConstraint(error);
+  if (name?.includes("username")) return "username";
+  if (name?.includes("email")) return "email";
   return null;
 }

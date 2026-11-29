@@ -5,6 +5,7 @@ import { ConfigModule } from "@nestjs/config";
 import { AuthModule } from "./auth/auth.module";
 import { UserModule } from "./user/user.module";
 import { GatewayModule } from "./gateway/gateway.module";
+import { FriendsModule } from "./friends/friends.module";
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { GatewayModule } from "./gateway/gateway.module";
     AuthModule,
     UserModule,
     GatewayModule,
+    FriendsModule,
   ],
   controllers: [AppController],
 })
