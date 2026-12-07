@@ -1,15 +1,6 @@
-import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { useId, type ReactNode } from "react";
 
 interface SectionCardProps {
-  icon: LucideIcon;
   title: string;
   description: string;
   /** Shown at the right of the title, e.g. a count badge. */
@@ -17,33 +8,29 @@ interface SectionCardProps {
   children: ReactNode;
 }
 
-/** Sub-page card with the icon-tile header the Security page uses. */
+/** One titled panel of a sub-page, same surface as the history list. */
 export function SectionCard({
-  icon: Icon,
   title,
   description,
   aside,
   children,
 }: SectionCardProps) {
+  const id = useId();
   return (
-    <Card className="border-2 shadow-sm">
-      <CardHeader className="space-y-1">
-        <div className="flex items-center gap-3">
-          <div className="hidden sm:block shrink-0 p-2.5 rounded-xl bg-primary/10 text-primary border border-primary/20">
-            <Icon className="w-6 h-6" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-3">
-              <CardTitle className="min-w-0 text-xl sm:text-2xl font-bold tracking-tight">
-                {title}
-              </CardTitle>
-              {aside}
-            </div>
-            <CardDescription>{description}</CardDescription>
-          </div>
+    <section
+      aria-labelledby={id}
+      className="space-y-4 rounded-xl border bg-card p-5 sm:p-6"
+    >
+      <header className="space-y-1">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id={id} className="text-xl font-semibold">
+            {title}
+          </h2>
+          {aside}
         </div>
-      </CardHeader>
-      <CardContent className="space-y-4">{children}</CardContent>
-    </Card>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </header>
+      {children}
+    </section>
   );
 }

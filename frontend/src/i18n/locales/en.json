@@ -181,6 +181,8 @@
     "save": "Save"
   },
   "friends": {
+    "pageTitle": "Friends",
+    "pageDescription": "Invite friends, answer requests and manage your list.",
     "addTitle": "Add a friend",
     "addDescription": "Send a friend request by username.",
     "usernamePlaceholder": "Username",
@@ -201,7 +203,7 @@
     "accept": "Accept",
     "declineNamed": "Decline {{username}}",
     "cancelRequest": "Cancel request",
-    "listTitle": "Friends",
+    "listTitle": "Your friends",
     "listDescription": "People you've added as friends.",
     "noFriends": "No friends yet. Add someone by username or share your link.",
     "friendsSince": "Friends since {{date}}",

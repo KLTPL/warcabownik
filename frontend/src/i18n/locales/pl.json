@@ -185,6 +185,8 @@
     "save": "Zapisz"
   },
   "friends": {
+    "pageTitle": "Znajomi",
+    "pageDescription": "Zaproś znajomych, odpowiedz na zaproszenia i zarządzaj listą.",
     "addTitle": "Dodaj znajomego",
     "addDescription": "Wyślij zaproszenie po nazwie użytkownika.",
     "usernamePlaceholder": "Nazwa użytkownika",
@@ -205,7 +207,7 @@
     "accept": "Akceptuj",
     "declineNamed": "Odrzuć {{username}}",
     "cancelRequest": "Anuluj zaproszenie",
-    "listTitle": "Znajomi",
+    "listTitle": "Twoi znajomi",
     "listDescription": "Osoby dodane do znajomych.",
     "noFriends": "Nie masz jeszcze znajomych. Dodaj kogoś po nazwie lub udostępnij swój link.",
     "friendsSince": "Znajomi od {{date}}",

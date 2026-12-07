@@ -48,7 +48,7 @@ export function FriendsSummaryCard() {
             {t("friends.noFriends")}
           </p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="divide-y">
             {friends.slice(0, PREVIEW_LIMIT).map(({ user }) => (
               <UserListItem key={user.id} username={user.username} />
             ))}

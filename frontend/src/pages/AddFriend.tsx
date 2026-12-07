@@ -1,14 +1,7 @@
 import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { ArrowRight, Check, Clock, Loader2, UserPlus } from "lucide-react";
+import { Check, Clock, Loader2, UserPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { UserAvatar } from "@/components/friends/UserListItem";
 import { useAuth } from "@/context/auth-context";
@@ -36,29 +29,29 @@ function AddFriendLanding({ username }: { username: string }) {
   const renderBody = () => {
     if (isLoading)
       return (
-        <Loader2 className="w-5 h-5 animate-spin text-muted-foreground mx-auto" />
+        <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground"/>
       );
     if (error || !data) return <ErrorAlert code={getApiErrorCode(error)} />;
     return <RelationPanel relation={data} />;
   };
 
   return (
-    <div className="max-w-md mx-auto mt-8 sm:mt-16 space-y-4 px-4">
-      <Card className="border-2 shadow-sm">
-        <CardHeader className="text-center space-y-1">
-          <CardTitle className="text-2xl font-bold tracking-tight">
-            {t("friends.inviteTitle")}
-          </CardTitle>
-          <CardDescription>{t("friends.inviteDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">{renderBody()}</CardContent>
-      </Card>
+    <div className="mx-auto max-w-sm space-y-6">
+      <header className="space-y-1">
+        <h1 className="text-3xl font-bold tracking-tight">
+          {t("friends.inviteTitle")}
+        </h1>
+        <p className="text-muted-foreground">{t("friends.inviteDescription")}</p>
+      </header>
+      <section className="space-y-4 rounded-xl border bg-card p-6">
+        {renderBody()}
+      </section>
       <Button
-        variant="ghost"
-        className="w-full gap-2"
+        variant="outline"
+        className="w-full"
         onClick={() => navigate("/friends")}
       >
-        {t("friends.goToFriends")} <ArrowRight className="w-4 h-4" />
+        {t("friends.goToFriends")}
       </Button>
     </div>
   );
@@ -126,7 +119,7 @@ function RelationPanel({ relation }: { relation: UserRelationDto }) {
     <>
       <div className="flex flex-col items-center gap-2">
         <UserAvatar username={user.username} />
-        <p className="text-lg font-semibold">{user.username}</p>
+        <p className="font-heading text-xl font-semibold">{user.username}</p>
       </div>
       {renderAction()}
       <ErrorAlert code={actions.error} />

@@ -41,11 +41,10 @@ export function AddFriendCard() {
 
   return (
     <SectionCard
-      icon={UserPlus}
       title={t("friends.addTitle")}
       description={t("friends.addDescription")}
     >
-      <form onSubmit={submit} className="flex gap-2">
+      <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row">
         <Input
           value={username}
           onChange={(e) => setUsername(e.target.value)}
@@ -78,17 +77,17 @@ export function AddFriendCard() {
       )}
       <ErrorAlert code={actions.error} />
 
-      <div className="space-y-1.5 border-t pt-4">
+      <div className="space-y-2 border-t pt-4">
         <p className="text-sm font-medium">{t("friends.shareTitle")}</p>
         <p className="text-sm text-muted-foreground">
           {t("friends.shareDescription")}
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <Input
             readOnly
             value={me ? friendLink(me.username) : ""}
             aria-label={t("friends.shareTitle")}
-            className="font-mono text-xs"
+            className="font-mono text-sm"
           />
           <Button
             type="button"

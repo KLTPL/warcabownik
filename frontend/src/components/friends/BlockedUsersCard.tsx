@@ -1,4 +1,4 @@
-import { Ban, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ErrorAlert";
@@ -26,7 +26,7 @@ export function BlockedUsersCard() {
       );
     }
     return (
-      <ul className="space-y-2">
+      <ul className="divide-y">
         {data.users.map(({ user, blockedAt }) => (
           <UserListItem
             key={user.id}
@@ -55,7 +55,6 @@ export function BlockedUsersCard() {
 
   return (
     <SectionCard
-      icon={Ban}
       title={t("friends.blockedTitle")}
       description={t("friends.blockedDescription")}
     >

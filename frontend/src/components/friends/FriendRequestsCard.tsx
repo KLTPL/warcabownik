@@ -1,4 +1,4 @@
-import { Ban, Check, Inbox, Loader2, X } from "lucide-react";
+import { Ban, Check, Loader2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,8 +31,8 @@ export function FriendRequestsCard() {
       <>
         {data.incoming.length > 0 && (
           <section className="space-y-2">
-            <h3 className="text-sm font-medium">{t("friends.incoming")}</h3>
-            <ul className="space-y-2">
+            <h3 className="font-sans text-sm font-medium text-muted-foreground">{t("friends.incoming")}</h3>
+            <ul className="divide-y">
               {data.incoming.map((request) => (
                 <UserListItem
                   key={request.id}
@@ -85,8 +85,8 @@ export function FriendRequestsCard() {
         )}
         {data.outgoing.length > 0 && (
           <section className="space-y-2">
-            <h3 className="text-sm font-medium">{t("friends.outgoing")}</h3>
-            <ul className="space-y-2">
+            <h3 className="font-sans text-sm font-medium text-muted-foreground">{t("friends.outgoing")}</h3>
+            <ul className="divide-y">
               {data.outgoing.map((request) => (
                 <UserListItem
                   key={request.id}
@@ -114,7 +114,6 @@ export function FriendRequestsCard() {
 
   return (
     <SectionCard
-      icon={Inbox}
       title={t("friends.requestsTitle")}
       description={t("friends.requestsDescription")}
       aside={
