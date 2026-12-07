@@ -1,11 +1,12 @@
-import { LogIn, UserPlus, Mail, Lock, User, Loader2, AlertCircle, Crown } from "lucide-react";
+import { Loader2, AlertCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PasskeySignInButton } from "@/components/PasskeySignInButton";
 import { useAuthForm } from "@/hooks/useAuthForm";
 import { useErrorMessage } from "@/i18n/errorKeys";
+
+const labelClass = "block text-sm font-medium";
 
 export function Auth() {
   const {
@@ -23,170 +24,114 @@ export function Auth() {
   const errorMessage = translateError(error);
 
   return (
-    <div className="flex flex-col items-center justify-center flex-1 w-full h-full min-h-0 py-2 px-4">
-      <div className="flex flex-col items-center mb-3 text-center space-y-1">
-        <div className="p-2.5 rounded-2xl bg-primary/10 text-primary border border-primary/20 shadow-sm">
-          <Crown className="w-7 h-7" />
-        </div>
-        <h1 className="text-xl font-bold tracking-tight text-foreground">
-          {t("brand")}
+    <div className="mx-auto w-full max-w-sm space-y-6 py-4 sm:py-10">
+      <header className="space-y-1">
+        <h1 className="text-3xl font-bold tracking-tight">
+          {isLogin ? t("auth.welcomeBack") : t("auth.createAccount")}
         </h1>
-        <p className="text-xs text-muted-foreground">
-          {isLogin ? t("auth.taglineSignIn") : t("auth.taglineSignUp")}
+        <p id="auth-description" className="text-muted-foreground">
+          {isLogin ? t("auth.descriptionSignIn") : t("auth.descriptionSignUp")}
         </p>
-      </div>
+      </header>
 
-      <Card className="w-full max-w-md border-2 shadow-lg">
-        <CardHeader className="space-y-1 text-center pt-5 pb-3">
-          <CardTitle className="text-xl flex items-center justify-center gap-2">
-            {isLogin ? (
+      <section className="space-y-5 rounded-xl border bg-card p-5 sm:p-6">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {!isLogin && (
+            <div className="space-y-1.5">
+              <label htmlFor="username" className={labelClass}>
+                {t("auth.username")}
+              </label>
+              <Input
+                id="username"
+                name="username"
+                placeholder={t("auth.usernamePlaceholder")}
+                value={formData.username}
+                onChange={handleInputChange}
+                autoComplete="username"
+                required
+              />
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <label htmlFor="email" className={labelClass}>
+              {t("auth.email")}
+            </label>
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="name@example.com"
+              value={formData.email}
+              onChange={handleInputChange}
+              // "webauthn" lets the browser offer saved passkeys in autofill.
+              autoComplete={isLogin ? "username webauthn" : "email"}
+              aria-describedby="auth-description"
+              autoFocus={isLogin}
+              required
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="password" className={labelClass}>
+              {t("auth.password")}
+            </label>
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              value={formData.password}
+              onChange={handleInputChange}
+              autoComplete={isLogin ? "current-password" : "new-password"}
+              required
+            />
+          </div>
+
+          {errorMessage && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+            >
+              <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
+          <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
+            {isLoading ? (
               <>
-                <LogIn className="w-5 h-5 text-primary" /> {t("auth.welcomeBack")}
+                <Loader2 className="animate-spin motion-reduce:animate-none" />
+                {isLogin ? t("auth.signingIn") : t("auth.signingUp")}
               </>
+            ) : isLogin ? (
+              t("auth.signIn")
             ) : (
-              <>
-                <UserPlus className="w-5 h-5 text-primary" /> {t("auth.createAccount")}
-              </>
+              t("auth.signUp")
             )}
-          </CardTitle>
-          <CardDescription id="auth-description">
-            {isLogin
-              ? t("auth.descriptionSignIn")
-              : t("auth.descriptionSignUp")}
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="pt-0 pb-5">
-          <form onSubmit={handleSubmit} className="space-y-3">
-            {!isLogin && (
-              <div className="space-y-1">
-                <label htmlFor="username" className="text-xs font-semibold text-foreground">
-                  {t("auth.username")}
-                </label>
-                <div className="relative">
-                  <User className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="username"
-                    name="username"
-                    placeholder={t("auth.usernamePlaceholder")}
-                    className="pl-9"
-                    value={formData.username}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-              </div>
-            )}
-
-            <div className="space-y-1">
-              <label htmlFor="email" className="text-xs font-semibold text-foreground">
-                {t("auth.email")}
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  placeholder="name@example.com"
-                  className="pl-9"
-                  value={formData.email}
-                  onChange={handleInputChange}
-                  // "webauthn" lets the browser offer saved passkeys in autofill.
-                  autoComplete={isLogin ? "username webauthn" : "email"}
-                  aria-describedby="auth-description"
-                  autoFocus={isLogin}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <label htmlFor="password" className="text-xs font-semibold text-foreground">
-                {t("auth.password")}
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="password"
-                  name="password"
-                  type="password"
-                  placeholder="••••••••••"
-                  className="pl-9"
-                  value={formData.password}
-                  onChange={handleInputChange}
-                  autoComplete={isLogin ? "current-password" : "new-password"}
-                  required
-                />
-              </div>
-            </div>
-
-            {errorMessage && (
-              <div className="p-2.5 text-sm rounded-lg bg-destructive/10 text-destructive border border-destructive/20 flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-                <span>{errorMessage}</span>
-              </div>
-            )}
-
-            <Button type="submit" className="w-full gap-2 mt-1" disabled={isLoading}>
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  {t("auth.processing")}
-                </>
-              ) : isLogin ? (
-                <>
-                  <LogIn className="w-4 h-4" /> {t("auth.signIn")}
-                </>
-              ) : (
-                <>
-                  <UserPlus className="w-4 h-4" /> {t("auth.signUp")}
-                </>
-              )}
-            </Button>
-          </form>
-
-          <div className="relative my-3">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-card px-2 text-muted-foreground">
-                {t("common.or")}
-              </span>
-            </div>
-          </div>
-
-          <Button
-            variant="outline"
-            className="w-full"
-            type="button"
-            onClick={toggleAuthMode}
-          >
-            {isLogin ? t("auth.needAccount") : t("auth.haveAccount")}
           </Button>
+        </form>
 
-          <div className="relative my-3">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-border" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-card px-2 text-muted-foreground font-medium">
-                {t("auth.orContinueWith")}
-              </span>
-            </div>
-          </div>
+        {/* One divider: every other way to get in sits under it. */}
+        <div className="flex items-center gap-3 text-sm text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />
+          {t("auth.orDivider")}
+          <span className="h-px flex-1 bg-border" />
+        </div>
+
+        <div className="space-y-3">
+          {isLogin && <PasskeySignInButton />}
 
           <div className="grid grid-cols-2 gap-3">
             <Button
               type="button"
               variant="outline"
-              className="w-full gap-2 border-border/60 hover:bg-accent/80 transition-all"
+              size="lg"
+              className="w-full"
               onClick={() => {
                 window.location.href = `${import.meta.env.VITE_SERVER_URL}/auth/google`;
               }}
             >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <svg className="shrink-0" viewBox="0 0 24 24" aria-hidden>
                 <path
                   fill="#4285F4"
                   d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -210,21 +155,31 @@ export function Auth() {
             <Button
               type="button"
               variant="outline"
-              className="w-full gap-2 border-border/60 hover:bg-accent/80 transition-all"
+              size="lg"
+              className="w-full"
               onClick={() => {
                 window.location.href = `${import.meta.env.VITE_SERVER_URL}/auth/github`;
               }}
             >
-              <svg className="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24">
+              <svg className="shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden>
                 <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
               </svg>
               <span>GitHub</span>
             </Button>
           </div>
+        </div>
+      </section>
 
-          {isLogin && <PasskeySignInButton />}
-        </CardContent>
-      </Card>
+      <p className="text-center text-sm text-muted-foreground">
+        {isLogin ? t("auth.noAccount") : t("auth.hasAccount")}{" "}
+        <button
+          type="button"
+          onClick={toggleAuthMode}
+          className="rounded-sm font-medium text-primary underline-offset-4 hover:underline"
+        >
+          {isLogin ? t("auth.signUpLink") : t("auth.signInLink")}
+        </button>
+      </p>
     </div>
   );
 }

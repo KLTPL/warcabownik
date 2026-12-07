@@ -56,6 +56,7 @@ export function AddFriendCard() {
         />
         <Button
           type="submit"
+          size="lg"
           className="gap-2 shrink-0"
           disabled={!username.trim() || actions.isBusy("send", username.trim())}
         >
@@ -92,6 +93,7 @@ export function AddFriendCard() {
           <Button
             type="button"
             variant="outline"
+            size="lg"
             className="gap-2 shrink-0"
             onClick={copyLink}
             disabled={!me}

@@ -11,18 +11,19 @@ export function PasskeySignInButton() {
   if (!isSupported) return null;
 
   return (
-    <div className="mt-3 space-y-3">
+    <div className="space-y-3">
       <Button
         type="button"
         variant="outline"
-        className="w-full gap-2 border-border/60 hover:bg-accent/80 transition-all"
+        size="lg"
+        className="w-full"
         onClick={() => void signIn()}
         disabled={isLoading}
       >
         {isLoading ? (
-          <Loader2 className="w-4 h-4 animate-spin" />
+          <Loader2 className="animate-spin motion-reduce:animate-none" />
         ) : (
-          <Fingerprint className="w-4 h-4" />
+          <Fingerprint />
         )}
         {t("auth.signInWithPasskey")}
       </Button>
