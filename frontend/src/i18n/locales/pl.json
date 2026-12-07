@@ -141,10 +141,11 @@
     "backToSignIn": "Wróć do logowania"
   },
   "security": {
+    "pageDescription": "Logowanie dwuetapowe i klucze dostępu chronią Twoje konto.",
     "totpTitle": "Aplikacja uwierzytelniająca",
     "totpDescription": "Wymagaj kodu z aplikacji uwierzytelniającej (Google Authenticator, Aegis, 1Password…) przy każdym logowaniu.",
-    "on": "Wł.",
-    "off": "Wył.",
+    "on": "Włączona",
+    "off": "Wyłączona",
     "totpOffBody": "Weryfikacja dwuetapowa jest wyłączona. Włącz ją, aby samo skradzione hasło nie wystarczyło do wejścia na twoje konto.",
     "setUpTotp": "Skonfiguruj aplikację",
     "scanQr": "Zeskanuj ten kod QR w aplikacji uwierzytelniającej.",

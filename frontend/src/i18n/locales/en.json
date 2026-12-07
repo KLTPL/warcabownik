@@ -139,6 +139,7 @@
     "backToSignIn": "Back to sign in"
   },
   "security": {
+    "pageDescription": "Two-step sign-in and passkeys protect your account.",
     "totpTitle": "Authenticator app",
     "totpDescription": "Require a code from an authenticator app (Google Authenticator, Aegis, 1Password…) at every sign-in.",
     "on": "On",

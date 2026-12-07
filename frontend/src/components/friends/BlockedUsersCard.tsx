@@ -2,7 +2,7 @@ import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ErrorAlert";
-import { SectionCard } from "@/components/friends/SectionCard";
+import { SectionCard } from "@/components/SectionCard";
 import { UserListItem } from "@/components/friends/UserListItem";
 import { formatDate } from "@/components/friends/formatDate";
 import { useFriendActions } from "@/hooks/useFriendActions";

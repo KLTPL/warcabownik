@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { ConfirmAction } from "@/components/friends/ConfirmAction";
-import { SectionCard } from "@/components/friends/SectionCard";
+import { SectionCard } from "@/components/SectionCard";
 import { UserListItem } from "@/components/friends/UserListItem";
 import { formatDate } from "@/components/friends/formatDate";
 import { useFriendActions } from "@/hooks/useFriendActions";

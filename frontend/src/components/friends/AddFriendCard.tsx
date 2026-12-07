@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ErrorAlert } from "@/components/ErrorAlert";
-import { SectionCard } from "@/components/friends/SectionCard";
+import { SectionCard } from "@/components/SectionCard";
 import { useFriendActions } from "@/hooks/useFriendActions";
 import { friendLink } from "@/lib/friendLink";
 import { useUserControllerMe } from "../../api/endpoints/user/user";

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Fingerprint, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/SectionCard";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { AddPasskeyDialog } from "@/components/security/AddPasskeyDialog";
 import { PasskeyListItem } from "@/components/security/PasskeyListItem";
@@ -52,7 +52,7 @@ export function PasskeysCard() {
       return <p className="text-sm text-muted-foreground">{t("security.noPasskeys")}</p>;
     }
     return (
-      <ul className="space-y-2">
+      <ul className="divide-y">
         {data.passkeys.map((passkey) => (
           <PasskeyListItem
             key={passkey.id}
@@ -75,26 +75,13 @@ export function PasskeysCard() {
   };
 
   return (
-    <Card className="border-2 shadow-sm">
-      <CardHeader className="space-y-1">
-        <div className="flex items-center gap-3">
-          <div className="hidden sm:block shrink-0 p-2.5 rounded-xl bg-primary/10 text-primary border border-primary/20">
-            <Fingerprint className="w-6 h-6" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight">
-              {t("security.passkeysTitle")}
-            </CardTitle>
-            <CardDescription>{t("security.passkeysDescription")}</CardDescription>
-          </div>
-        </div>
-      </CardHeader>
-
-      <CardContent className="space-y-4">
-        {renderList()}
-        {renderAdd()}
-        <ErrorAlert code={error} />
-      </CardContent>
-    </Card>
+    <SectionCard
+      title={t("security.passkeysTitle")}
+      description={t("security.passkeysDescription")}
+    >
+      {renderList()}
+      {renderAdd()}
+      <ErrorAlert code={error} />
+    </SectionCard>
   );
 }
