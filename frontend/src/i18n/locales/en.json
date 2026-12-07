@@ -7,7 +7,9 @@
     "notAvailable": "N/A",
     "backToDashboard": "Back to Dashboard",
     "refresh": "Refresh",
-    "closeNotification": "Close notification"
+    "closeNotification": "Close notification",
+    "loadError": "This could not be loaded.",
+    "retry": "Try again"
   },
   "nav": {
     "dashboard": "Dashboard",

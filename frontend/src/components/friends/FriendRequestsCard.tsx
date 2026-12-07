@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ErrorAlert";
+import { LoadError } from "@/components/LoadError";
 import { ConfirmAction } from "@/components/friends/ConfirmAction";
 import { SectionCard } from "@/components/SectionCard";
 import { UserListItem } from "@/components/friends/UserListItem";
@@ -14,9 +15,10 @@ import { useFriendsControllerListRequests } from "../../api/endpoints/friends/fr
 export function FriendRequestsCard() {
   const { t, i18n } = useTranslation();
   const actions = useFriendActions();
-  const { data, isLoading } = useFriendsControllerListRequests();
+  const { data, isLoading, isError, refetch } = useFriendsControllerListRequests();
 
   const renderBody = () => {
+    if (isError) return <LoadError onRetry={() => void refetch()} />;
     if (isLoading || !data) {
       return <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />;
     }

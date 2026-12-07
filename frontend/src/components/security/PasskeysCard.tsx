@@ -3,6 +3,7 @@ import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SectionCard } from "@/components/SectionCard";
 import { ErrorAlert } from "@/components/ErrorAlert";
+import { LoadError } from "@/components/LoadError";
 import { AddPasskeyDialog } from "@/components/security/AddPasskeyDialog";
 import { PasskeyListItem } from "@/components/security/PasskeyListItem";
 import { usePasskeySupport } from "@/hooks/usePasskeySupport";
@@ -18,7 +19,7 @@ import {
 export function PasskeysCard() {
   const { t } = useTranslation();
   const support = usePasskeySupport();
-  const { data, isLoading, refetch } = usePasskeyControllerList();
+  const { data, isLoading, isError, refetch } = usePasskeyControllerList();
   const removeMutation = usePasskeyControllerRemove();
   const renameMutation = usePasskeyControllerRename();
   const [error, setError] = useState<string | null>(null);
@@ -45,6 +46,7 @@ export function PasskeysCard() {
   };
 
   const renderList = () => {
+    if (isError) return <LoadError onRetry={() => void refetch()} />;
     if (isLoading || !data) {
       return <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />;
     }

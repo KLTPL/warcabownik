@@ -2,6 +2,7 @@ import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ErrorAlert";
+import { LoadError } from "@/components/LoadError";
 import { SectionCard } from "@/components/SectionCard";
 import { UserListItem } from "@/components/friends/UserListItem";
 import { formatDate } from "@/components/friends/formatDate";
@@ -12,9 +13,10 @@ import { useFriendsControllerListBlocks } from "../../api/endpoints/friends/frie
 export function BlockedUsersCard() {
   const { t, i18n } = useTranslation();
   const actions = useFriendActions();
-  const { data, isLoading } = useFriendsControllerListBlocks();
+  const { data, isLoading, isError, refetch } = useFriendsControllerListBlocks();
 
   const renderList = () => {
+    if (isError) return <LoadError onRetry={() => void refetch()} />;
     if (isLoading || !data) {
       return <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />;
     }

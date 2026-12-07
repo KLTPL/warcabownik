@@ -7,7 +7,9 @@
     "notAvailable": "Brak",
     "backToDashboard": "Powrót do panelu",
     "refresh": "Odśwież",
-    "closeNotification": "Zamknij powiadomienie"
+    "closeNotification": "Zamknij powiadomienie",
+    "loadError": "Nie udało się wczytać danych.",
+    "retry": "Spróbuj ponownie"
   },
   "nav": {
     "dashboard": "Panel",
