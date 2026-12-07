@@ -1,10 +1,10 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { Crown, Loader2, Trophy, Frown, ArrowLeft, Swords, Bot } from "lucide-react";
+import { Loader2, Trophy, Frown, ArrowLeft, Swords, Bot } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Side } from "@warcabownik/shared";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Board } from "@/components/Board";
 import { useGame } from "@/hooks/useGame";
 import { useErrorMessage } from "@/i18n/errorKeys";
 
@@ -76,66 +76,16 @@ export function Game() {
         )}
       </div>
 
-      {/* Board Container */}
-      <Card className="p-3 bg-amber-950/20 border-4 border-amber-900/40 rounded-xl shadow-2xl relative overflow-hidden">
-        <CardContent className="p-0 grid grid-cols-8 border-2 border-amber-950 rounded-lg overflow-hidden shadow-inner">
-          {(myColor === Side.BLACK
-            ? [0, 1, 2, 3, 4, 5, 6, 7]
-            : [7, 6, 5, 4, 3, 2, 1, 0]
-          ).map((y) =>
-            (myColor === Side.BLACK
-              ? [7, 6, 5, 4, 3, 2, 1, 0]
-              : [0, 1, 2, 3, 4, 5, 6, 7]
-            ).map((x) => {
-              const piece = board[y][x];
-              const isDark = (x + y) % 2 === 1;
-              const isSelected = selectedPiece?.x === x && selectedPiece?.y === y;
-              const isError = errorPosition?.x === x && errorPosition?.y === y;
-
-              const isWhite = piece === 1 || piece === 3;
-              const isBlack = piece === 2 || piece === 4;
-              const isDamka = piece === 3 || piece === 4;
-
-              return (
-                <div
-                  key={`${x}-${y}`}
-                  onClick={() => handleSquareClick(x, y)}
-                  className={`w-10 h-10 sm:w-16 sm:h-16 flex items-center justify-center transition-all relative select-none
-                    ${
-                      isDark
-                        ? "bg-amber-900/90 cursor-pointer hover:brightness-125"
-                        : "bg-amber-100/90"
-                    }`}
-                >
-                  {/* Pawn / King rendering */}
-                  {(isWhite || isBlack) && (
-                    <div
-                      className={`w-4/5 h-4/5 rounded-full flex items-center justify-center transition-all duration-200 shadow-lg border-2 sm:border-4
-                        ${
-                          isWhite
-                            ? "bg-gradient-to-br from-slate-100 to-slate-300 border-slate-400 text-amber-600"
-                            : "bg-gradient-to-br from-neutral-800 to-neutral-950 border-black text-amber-400"
-                        }
-                        ${
-                          isError
-                            ? "ring-4 ring-red-500 animate-bounce"
-                            : isSelected
-                              ? "ring-4 ring-yellow-400 scale-105 shadow-yellow-400/50"
-                              : ""
-                        }
-                      `}
-                    >
-                      {/* Icon for the Crown for Kings */}
-                      {isDamka && (
-                        <Crown className="w-4 h-4 sm:w-7 sm:h-7 drop-shadow-md animate-pulse" />
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })
-          )}
-        </CardContent>
+      {/* Board: width follows the viewport so it always fits on screen */}
+      <div className="relative">
+        <Board
+          board={board}
+          myColor={myColor}
+          selectedPiece={selectedPiece}
+          errorPosition={errorPosition}
+          onSquareClick={handleSquareClick}
+          className="w-[min(92vw,calc(100dvh-14rem),640px)] min-w-[280px]"
+        />
 
         {/* Endgame Model */}
         {gameStatus === "FINISHED" && (
@@ -180,7 +130,7 @@ export function Game() {
             </Card>
           </div>
         )}
-      </Card>
+      </div>
     </div>
   );
 }

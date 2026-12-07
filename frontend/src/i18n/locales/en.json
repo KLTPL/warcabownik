@@ -96,6 +96,13 @@
     "winnerAi": "Enemy (AI)",
     "endedInDraw": "Game ended in a draw"
   },
+  "board": {
+    "label": "Checkers board",
+    "whiteMan": "white man",
+    "blackMan": "black man",
+    "whiteKing": "white king",
+    "blackKing": "black king"
+  },
   "history": {
     "title": "Match History",
     "description": "View and review all your previously played games",

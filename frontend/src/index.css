@@ -139,3 +139,159 @@
     text-wrap: balance;
   }
 }
+
+/* The board is a physical object: its woods and pieces look the same in both themes. */
+@layer components {
+  /* The wrapper sets the width; frame and labels scale with it. */
+  .board {
+    container-type: inline-size;
+  }
+  .board-frame {
+    --maple: #e2cca0;
+    --walnut: #946642;
+    --frame: clamp(14px, 4.2cqi, 28px);
+    position: relative;
+    padding: var(--frame);
+    border-radius: 6px;
+    background: linear-gradient(150deg, #4a301d, #2c1c10);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      inset 0 -2px 0 rgb(0 0 0 / 0.35),
+      0 0 0 1px rgb(201 160 78 / 0.22),
+      var(--shadow-2xl);
+  }
+  .board-coords {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    font-size: clamp(10px, 2.4cqi, 14px);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #c9a04e;
+    opacity: 0.85;
+    pointer-events: none;
+    user-select: none;
+  }
+  .board-ranks {
+    left: 0;
+    top: var(--frame);
+    bottom: var(--frame);
+    width: var(--frame);
+    grid-template-rows: repeat(8, 1fr);
+  }
+  .board-files {
+    bottom: 0;
+    left: var(--frame);
+    right: var(--frame);
+    height: var(--frame);
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .board-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    aspect-ratio: 1;
+    box-shadow: 0 0 0 2px #1f140b;
+  }
+  .square {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+  }
+  .square--light {
+    background:
+      linear-gradient(100deg, rgb(255 255 255 / 0.1), transparent 45%, rgb(120 80 30 / 0.06) 75%),
+      var(--maple);
+  }
+  .square--dark {
+    background:
+      linear-gradient(100deg, rgb(255 255 255 / 0.05), rgb(0 0 0 / 0.06) 40%, rgb(255 255 255 / 0.03) 70%),
+      var(--walnut);
+  }
+  button.square {
+    cursor: pointer;
+  }
+  button.square:focus-visible {
+    outline: 2px solid #f2eadb;
+    outline-offset: -4px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    button.square:hover {
+      background:
+        linear-gradient(rgb(255 240 210 / 0.1), rgb(255 240 210 / 0.1)),
+        var(--walnut);
+    }
+  }
+
+  /* Pieces: turned discs with two grooves, lit from the top left. */
+  .piece {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 78%;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), outline-color 150ms;
+    outline: 3px solid transparent;
+    outline-offset: 2px;
+  }
+  .piece--ivory {
+    color: #8a6420;
+    background:
+      radial-gradient(circle, transparent 0 33%, rgb(130 100 60 / 0.3) 34% 36.5%, transparent 37.5% 57%, rgb(130 100 60 / 0.24) 58% 60.5%, transparent 61.5%),
+      radial-gradient(circle at 35% 30%, #fffaf0, #f2eadb 45%, #d9cbb1);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.8),
+      inset 0 -2px 0 rgb(90 70 40 / 0.3),
+      0 2px 0 #b5a283,
+      0 4px 7px rgb(20 10 0 / 0.45);
+  }
+  .piece--ebony {
+    color: #c9a04e;
+    background:
+      radial-gradient(circle, transparent 0 33%, rgb(255 240 220 / 0.13) 34% 36.5%, transparent 37.5% 57%, rgb(255 240 220 / 0.1) 58% 60.5%, transparent 61.5%),
+      radial-gradient(circle at 35% 30%, #4d433b, #1b1714 50%, #110e0c);
+    box-shadow:
+      /* An ivory rim keeps the dark disc's edge readable on walnut. */
+      inset 0 0 0 1.5px rgb(236 228 211 / 0.3),
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      0 2px 0 #0b0908,
+      0 4px 7px rgb(0 0 0 / 0.5);
+  }
+  .piece[data-selected] {
+    transform: translateY(-2px);
+    outline-color: #e8c46a;
+  }
+  .piece[data-error] {
+    outline-color: #e0705a;
+    animation: piece-shake 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .piece-crown {
+    width: 46%;
+    height: 46%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .piece {
+      transition: outline-color 150ms;
+    }
+    .piece[data-selected] {
+      transform: none;
+    }
+    .piece[data-error] {
+      animation: none;
+    }
+  }
+}
+
+@keyframes piece-shake {
+  20%,
+  60% {
+    transform: translateX(-3px);
+  }
+  40%,
+  80% {
+    transform: translateX(3px);
+  }
+}
