@@ -1,15 +1,12 @@
 import { useState } from "react";
-import { History, Loader2, ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { GameHistoryList } from "@/components/GameHistoryList";
 import { useGameControllerGetHistory } from "../api/endpoints/game/game";
 import type { GameHistoryItemDto } from "../api/models";
 
 export function GameHistory() {
-  const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [accumulatedGames, setAccumulatedGames] = useState<
     GameHistoryItemDto[]
@@ -18,7 +15,7 @@ export function GameHistory() {
 
   const { t } = useTranslation();
 
-  const { data, isLoading } = useGameControllerGetHistory({ page, limit: 10 });
+  const { data, isLoading, isError } = useGameControllerGetHistory({ page, limit: 10 });
 
   // Each page is folded into the running list while rendering rather than from
   // an effect, so the list never paints one frame behind the fetched data.
@@ -32,62 +29,47 @@ export function GameHistory() {
   }
 
   const hasMore = data ? data.page < data.totalPages : false;
+  // Before the first page arrives an empty list means "not yet", not "no games".
+  const firstLoad = accumulatedGames.length === 0 && (isLoading || isError);
 
   return (
-    <div className="max-w-3xl mx-auto mt-8 space-y-6 px-4">
-      {/* Going back headline */}
-      <div className="flex items-center justify-between">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="gap-2 text-muted-foreground hover:text-foreground"
-          onClick={() => navigate("/")}
-        >
-          <ArrowLeft className="w-4 h-4" /> {t("common.backToDashboard")}
-        </Button>
-      </div>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <header className="space-y-1">
+        <h1 className="text-3xl font-bold tracking-tight">{t("history.title")}</h1>
+        <p className="text-muted-foreground">{t("history.description")}</p>
+      </header>
 
-      <Card className="border-2 shadow-sm">
-        <CardHeader className="space-y-1">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-primary/10 text-primary border border-primary/20">
-              <History className="w-6 h-6" />
-            </div>
-            <div>
-              <CardTitle className="text-2xl font-bold tracking-tight">
-                {t("history.title")}
-              </CardTitle>
-              <CardDescription>
-                {t("history.description")}
-              </CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-
-        <CardContent className="space-y-6">
-          {/* Game History List */}
+      <section className="rounded-xl border bg-card px-4 sm:px-6 py-2">
+        {firstLoad ? (
+          <p
+            role={isError ? "alert" : "status"}
+            className={`flex items-center gap-2 py-6 ${isError ? "text-destructive" : "text-muted-foreground"}`}
+          >
+            {!isError && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />}
+            {isError ? t("history.loadError") : t("history.loading")}
+          </p>
+        ) : (
           <GameHistoryList games={accumulatedGames} />
+        )}
+      </section>
 
-          {/* Button load more */}
-          {hasMore && (
-            <Button
-              onClick={() => setPage((p) => p + 1)}
-              variant="outline"
-              className="w-full gap-2 py-5 font-semibold"
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  {t("history.loading")}
-                </>
-              ) : (
-                t("history.loadMore")
-              )}
-            </Button>
+      {hasMore && (
+        <Button
+          onClick={() => setPage((p) => p + 1)}
+          variant="outline"
+          className="w-full"
+          disabled={isLoading}
+        >
+          {isLoading ? (
+            <>
+              <Loader2 className="animate-spin motion-reduce:animate-none" />
+              {t("history.loading")}
+            </>
+          ) : (
+            t("history.loadMore")
           )}
-        </CardContent>
-      </Card>
+        </Button>
+      )}
     </div>
   );
 }
