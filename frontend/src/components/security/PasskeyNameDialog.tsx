@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Fingerprint, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -78,23 +78,18 @@ export function PasskeyNameDialog({
         aria-describedby={descriptionId}
         closedby="any"
         onClose={() => setIsOpen(false)}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border-2 bg-card p-6 text-card-foreground shadow-lg overscroll-contain backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-black/50"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border bg-card p-6 text-card-foreground shadow-lg overscroll-contain backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-black/60"
       >
         {/* Cancel submits this form: method="dialog" closes without JS. */}
         <form id={cancelFormId} method="dialog" />
         <form onSubmit={(e) => void submit(e)} className="space-y-4">
-          <div className="flex items-start gap-3">
-            <div className="shrink-0 p-2 rounded-xl bg-primary/10 text-primary border border-primary/20">
-              <Fingerprint className="w-5 h-5" />
-            </div>
-            <div className="space-y-1">
-              <h1 id={titleId} className="text-lg font-bold tracking-tight">
-                {title}
-              </h1>
-              <p id={descriptionId} className="text-sm text-muted-foreground">
-                {description}
-              </p>
-            </div>
+          <div className="space-y-1">
+            <h2 id={titleId} className="text-xl font-semibold">
+              {title}
+            </h2>
+            <p id={descriptionId} className="text-sm text-muted-foreground">
+              {description}
+            </p>
           </div>
 
           <div className="space-y-1.5">

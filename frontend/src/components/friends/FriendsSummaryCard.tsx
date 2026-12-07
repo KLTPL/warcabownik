@@ -1,5 +1,4 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,8 +31,7 @@ export function FriendsSummaryCard() {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
         <div className="space-y-1">
-          <CardTitle className="text-xl flex items-center gap-2">
-            <Users className="w-5 h-5 text-primary" />
+          <CardTitle className="text-xl font-semibold">
             {t("friends.listTitle")}
           </CardTitle>
           <CardDescription>
@@ -50,7 +48,7 @@ export function FriendsSummaryCard() {
             {t("friends.noFriends")}
           </p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="divide-y">
             {friends.slice(0, PREVIEW_LIMIT).map(({ user }) => (
               <UserListItem key={user.id} username={user.username} />
             ))}
@@ -58,10 +56,10 @@ export function FriendsSummaryCard() {
         )}
         <Button
           variant="outline"
-          className="w-full gap-2"
+          className="w-full"
           onClick={() => navigate("/friends")}
         >
-          {t("friends.manage")} <ArrowRight className="w-4 h-4" />
+          {t("friends.manage")}
         </Button>
       </CardContent>
     </Card>

@@ -81,7 +81,7 @@ export function TotpSetupFlow({ onEnabled }: TotpSetupFlowProps) {
         className="w-44 h-44 rounded-lg border bg-white p-2"
       />
       <div className="space-y-1">
-        <p className="text-xs text-muted-foreground">{t("security.manualEntry")}</p>
+        <p className="text-sm text-muted-foreground">{t("security.manualEntry")}</p>
         <code className="block break-all rounded-md bg-muted px-2 py-1 font-mono text-sm select-all">
           {setup.secret}
         </code>

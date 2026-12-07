@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Cloud, KeyRound, Loader2, Pencil, Trash2 } from "lucide-react";
+import { Cloud, Loader2, Pencil, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,9 +26,8 @@ export function PasskeyListItem({
     new Date(iso).toLocaleDateString(i18n.language, { dateStyle: "medium" });
 
   return (
-    <li className="flex items-center gap-3 rounded-lg border p-3">
-      <KeyRound className="hidden sm:block w-5 h-5 shrink-0 text-muted-foreground" />
-      <div className="flex-1 min-w-0 space-y-0.5">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0">
+      <div className="min-w-32 flex-1 space-y-0.5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="truncate font-medium">{passkey.name}</span>
           {passkey.backedUp && (
@@ -38,7 +37,7 @@ export function PasskeyListItem({
             </Badge>
           )}
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {t("security.passkeyAdded", { date: formatDate(passkey.createdAt) })}
           {" · "}
           {passkey.lastUsedAt
@@ -48,7 +47,7 @@ export function PasskeyListItem({
       </div>
 
       {confirming ? (
-        <div className="flex shrink-0 gap-1">
+        <div className="ml-auto flex shrink-0 gap-1">
           <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>
             {t("security.cancel")}
           </Button>
@@ -64,7 +63,7 @@ export function PasskeyListItem({
           </Button>
         </div>
       ) : (
-        <div className="flex shrink-0">
+        <div className="ml-auto flex shrink-0">
           <PasskeyNameDialog
             trigger={(open) => (
               <Button

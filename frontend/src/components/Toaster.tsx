@@ -18,7 +18,7 @@ export function Toaster() {
           <Toast.Root
             key={toast.id}
             toast={toast}
-            className="relative rounded-xl border-2 bg-background p-4 pr-10 shadow-lg transition-all data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0"
+            className="relative rounded-xl border bg-card p-4 pr-10 shadow-lg transition-[opacity,translate] duration-200 data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0"
           >
             <Toast.Title className="text-sm font-semibold" />
             <Toast.Description className="mt-0.5 text-sm text-muted-foreground" />

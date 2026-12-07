@@ -14,16 +14,16 @@ export function UserListItem({
   children,
 }: UserListItemProps) {
   return (
-    <li className="flex items-center gap-3 rounded-lg border p-3">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0">
       <UserAvatar username={username} />
-      <div className="flex-1 min-w-0 space-y-0.5">
+      <div className="min-w-32 flex-1 space-y-0.5">
         <p className="truncate font-medium">{username}</p>
         {subtitle && (
-          <p className="text-xs text-muted-foreground">{subtitle}</p>
+          <p className="text-sm text-muted-foreground">{subtitle}</p>
         )}
       </div>
       {children && (
-        <div className="flex shrink-0 items-center gap-1">{children}</div>
+        <div className="ml-auto flex shrink-0 items-center gap-1">{children}</div>
       )}
     </li>
   );
@@ -33,7 +33,7 @@ export function UserAvatar({ username }: { username: string }) {
   return (
     <span
       aria-hidden
-      className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary border border-primary/20 font-semibold uppercase"
+      className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary font-heading text-lg font-semibold uppercase"
     >
       {username.charAt(0)}
     </span>

@@ -13,7 +13,7 @@ export function ErrorAlert({ code }: { code: string | null | undefined }) {
       className="p-2.5 text-sm rounded-lg bg-destructive/10 text-destructive border border-destructive/20 flex items-start gap-2"
     >
       <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-      <span>{message}</span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">{message}</span>
     </div>
   );
 }

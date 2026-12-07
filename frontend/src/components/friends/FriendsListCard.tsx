@@ -1,8 +1,8 @@
-import { Ban, Loader2, UserMinus, Users } from "lucide-react";
+import { Ban, Loader2, UserMinus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { ConfirmAction } from "@/components/friends/ConfirmAction";
-import { SectionCard } from "@/components/friends/SectionCard";
+import { SectionCard } from "@/components/SectionCard";
 import { UserListItem } from "@/components/friends/UserListItem";
 import { formatDate } from "@/components/friends/formatDate";
 import { useFriendActions } from "@/hooks/useFriendActions";
@@ -26,7 +26,7 @@ export function FriendsListCard() {
       );
     }
     return (
-      <ul className="space-y-2">
+      <ul className="divide-y">
         {data.friends.map(({ user, since }) => (
           <UserListItem
             key={user.id}
@@ -57,7 +57,6 @@ export function FriendsListCard() {
 
   return (
     <SectionCard
-      icon={Users}
       title={t("friends.listTitle")}
       description={t("friends.listDescription")}
     >

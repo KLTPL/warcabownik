@@ -20,8 +20,8 @@ export function RecoveryCodesPanel({ codes, onDone }: RecoveryCodesPanelProps) {
 
   return (
     <div className="space-y-4">
-      <div className="p-3 text-sm rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/30 flex items-start gap-2">
-        <TriangleAlert className="w-4 h-4 mt-0.5 shrink-0" />
+      <div className="p-3 text-sm rounded-lg bg-primary/10 border border-primary/40 flex items-start gap-2">
+        <TriangleAlert className="w-4 h-4 mt-0.5 shrink-0 text-primary" />
         <span>{t("security.recoveryCodesWarning")}</span>
       </div>
 

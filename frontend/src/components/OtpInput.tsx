@@ -57,7 +57,7 @@ export function OtpInput({
             <div
               key={i}
               className={cn(
-                "flex aspect-[4/5] min-w-0 flex-1 items-center justify-center rounded-lg border-2 bg-background font-mono text-xl font-semibold transition-all sm:rounded-xl sm:text-2xl dark:bg-input/30",
+                "flex aspect-[4/5] min-w-0 flex-1 items-center justify-center rounded-lg border-2 bg-background font-mono text-xl font-semibold transition-all sm:rounded-xl sm:text-2xl dark:bg-secondary",
                 isActive ? "border-ring ring-3 ring-ring/50" : "border-input",
                 char && !isActive && "border-primary/40",
                 // A wider gap splits the code into two easy-to-read halves.
@@ -66,7 +66,7 @@ export function OtpInput({
             >
               {char ??
                 (isActive && (
-                  <span className="h-1/2 w-0.5 rounded-full bg-foreground animate-pulse" />
+                  <span className="h-1/2 w-0.5 rounded-full bg-foreground animate-pulse motion-reduce:animate-none" />
                 ))}
             </div>
           );
