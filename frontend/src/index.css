@@ -22,7 +22,7 @@
   --color-destructive-foreground: #ffffff;
   --color-success: #356b45;
   --color-border: #c4cfc2;
-  --color-input: #b8c4b6;
+  --color-input: #738475;
   --color-ring: #7e5d1f;
   --shadow-tint: 150 30% 12%;
 }
@@ -47,7 +47,7 @@
   --color-destructive-foreground: #1a0e0a;
   --color-success: #7fae8a;
   --color-border: #2a4238;
-  --color-input: #2f493e;
+  --color-input: #5a7568;
   --color-ring: #c9a04e;
   --shadow-tint: 160 60% 2%;
 }
@@ -131,6 +131,16 @@
   :focus-visible {
     outline: 2px solid var(--color-ring);
     outline-offset: 2px;
+  }
+  /* Reduced motion: stop spinners and enter/exit animations, keep colour changes instant. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
   h1,
   h2,

@@ -79,7 +79,7 @@ function RelationPanel({ relation }: { relation: UserRelationDto }) {
         );
       case RelationStatus.FRIENDS:
         return (
-          <p className="flex items-center justify-center gap-2 text-sm text-emerald-600 dark:text-emerald-400">
+          <p className="flex items-center justify-center gap-2 text-sm text-success">
             <Check className="w-4 h-4" /> {t("friends.alreadyFriends")}
           </p>
         );

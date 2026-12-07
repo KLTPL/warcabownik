@@ -71,7 +71,7 @@ export function AddFriendCard() {
       {sent && (
         <p
           role="status"
-          className="text-sm text-emerald-600 dark:text-emerald-400"
+          className="text-sm text-success"
         >
           {sent}
         </p>

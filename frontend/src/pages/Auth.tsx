@@ -93,7 +93,7 @@ export function Auth() {
               className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
             >
               <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <span>{errorMessage}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">{errorMessage}</span>
             </div>
           )}
 
