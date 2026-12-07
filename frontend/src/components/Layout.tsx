@@ -157,13 +157,6 @@ export function Layout() {
       <main className="flex-1 container mx-auto p-4 sm:p-6 md:p-8">
         <Outlet />
       </main>
-
-      <footer className="border-t">
-        <div className="container mx-auto flex items-center gap-2.5 px-4 py-6 text-xs text-muted-foreground">
-          <BrandMark className="size-4" />
-          <p>{t("nav.footer", { year: new Date().getFullYear() })}</p>
-        </div>
-      </footer>
     </div>
   );
 }

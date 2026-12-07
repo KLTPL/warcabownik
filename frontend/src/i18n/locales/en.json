@@ -17,7 +17,6 @@
     "switchToLight": "Switch to light theme",
     "switchToDark": "Switch to dark theme",
     "switchLanguage": "Switch language",
-    "footer": "© {{year}} Warcabownik. Built with NestJS, React & PyTorch AI.",
     "security": "Security",
     "account": "Account",
     "friends": "Friends",

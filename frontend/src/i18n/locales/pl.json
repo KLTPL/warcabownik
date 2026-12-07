@@ -17,7 +17,6 @@
     "switchToLight": "Przełącz na jasny motyw",
     "switchToDark": "Przełącz na ciemny motyw",
     "switchLanguage": "Zmień język",
-    "footer": "© {{year}} Warcabownik. Zbudowane z NestJS, React i PyTorch AI.",
     "security": "Bezpieczeństwo",
     "account": "Konto",
     "friends": "Znajomi",
