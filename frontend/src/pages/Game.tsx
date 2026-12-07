@@ -1,12 +1,74 @@
-import { useParams, useNavigate } from "react-router-dom";
-import { Loader2, Trophy, Frown, ArrowLeft, Swords, Bot } from "lucide-react";
+import type { ReactNode } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { Loader2, ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Side } from "@warcabownik/shared";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Board } from "@/components/Board";
-import { useGame } from "@/hooks/useGame";
+import { useGame, type Board as BoardState } from "@/hooks/useGame";
 import { useErrorMessage } from "@/i18n/errorKeys";
+
+const PIECES_PER_SIDE = 12;
+
+/** Pieces of one colour still on the board; 0 for a board that is not there yet. */
+function countPieces(board: BoardState | null | undefined, white: boolean): number {
+  if (!Array.isArray(board)) return 0;
+  return board.reduce(
+    (sum, row) =>
+      sum +
+      (Array.isArray(row)
+        ? row.filter((cell) => (white ? cell === 1 || cell === 3 : cell === 2 || cell === 4)).length
+        : 0),
+    0
+  );
+}
+
+interface PlayerStripProps {
+  name: string;
+  white: boolean;
+  /** Opponent pieces this player has taken. */
+  captured: number;
+  /** Shown on the right when it is this player's moment: "Your move", "Thinking…". */
+  state?: ReactNode;
+}
+
+function Disc({ white, small = false }: { white: boolean; small?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={`inline-block shrink-0 rounded-full ${small ? "size-2.5" : "size-4"} ${
+        white
+          ? "bg-[#f2eadb] shadow-[inset_0_-1px_0_rgb(90_70_40/0.35)] ring-1 ring-[#b5a283]"
+          : "bg-[#2a2420] ring-1 ring-[#ece4d3]/60"
+      }`}
+    />
+  );
+}
+
+/** One line per player: colour, name, the pieces they have taken, and whose moment it is. */
+function PlayerStrip({ name, white, captured, state }: PlayerStripProps) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex min-h-10 w-full items-center gap-3 px-1">
+      <Disc white={white} />
+      <span className="font-medium">{name}</span>
+      <span className="text-sm text-muted-foreground">
+        {white ? t("game.sideWhite") : t("game.sideBlack")}
+      </span>
+
+      {/* The taken pieces sit in a tray, in the colour they were. */}
+      <span className="flex flex-wrap items-center gap-0.5" title={t("game.capturedCount", { count: captured })}>
+        <span className="sr-only">{t("game.capturedCount", { count: captured })}</span>
+        {Array.from({ length: Math.min(captured, PIECES_PER_SIDE) }, (_, i) => (
+          <Disc key={i} white={!white} small />
+        ))}
+      </span>
+
+      <span className="ml-auto text-sm font-medium">{state}</span>
+    </div>
+  );
+}
 
 export function Game() {
   const { id } = useParams();
@@ -31,106 +93,103 @@ export function Game() {
   const translateError = useErrorMessage();
   const moveErrorMessage = translateError(moveError);
 
+  // Until the server says otherwise the board is shown from white's side, so the strips follow it.
+  const iAmWhite = myColor !== Side.BLACK;
+  const whiteLeft = countPieces(board, true);
+  const blackLeft = countPieces(board, false);
+  const myCaptures = PIECES_PER_SIDE - (iAmWhite ? blackLeft : whiteLeft);
+  const aiCaptures = PIECES_PER_SIDE - (iAmWhite ? whiteLeft : blackLeft);
+
+  const finished = gameStatus === "FINISHED";
+  const myTurn = !finished && !isAiThinking && status.kind === "connected";
+
+  const statusMessage =
+    moveErrorMessage ??
+    (status.kind === "connecting"
+      ? t("game.statusConnecting")
+      : status.kind === "error"
+        ? t("game.statusError", { detail: status.detail })
+        : null);
+  const statusIsError = Boolean(moveErrorMessage) || status.kind === "error";
+
   return (
-    <div className="max-w-4xl mx-auto mt-4 px-4 space-y-6 flex flex-col items-center">
-      {/* Headline and return button */}
-      <div className="w-full flex items-center justify-between">
+    <div className="mx-auto flex w-fit max-w-full flex-col items-stretch gap-2">
+      <div className="flex items-center justify-between gap-4">
         <Button
           variant="ghost"
           size="sm"
-          className="gap-2 text-muted-foreground hover:text-foreground"
+          className="-ml-3 text-muted-foreground hover:text-foreground"
           onClick={() => navigate("/")}
         >
-          <ArrowLeft className="w-4 h-4" /> {t("game.exit")}
+          <ArrowLeft /> {t("game.exit")}
         </Button>
-
-        <Badge variant="outline" className="px-3 py-1 font-mono text-xs gap-1">
-          <Swords className="w-3.5 h-3.5 text-primary" />{" "}
+        <span className="text-xs text-muted-foreground tabular-nums">
           {t("game.matchId", { id: id?.slice(0, 8) })}
-        </Badge>
+        </span>
       </div>
 
-      {/* State Indicator */}
-      <div className="h-10 flex items-center justify-center">
-        {isAiThinking ? (
-          <Badge className="px-4 py-1.5 text-sm gap-2 bg-blue-500/10 text-blue-600 border border-blue-500/20 animate-pulse">
-            <Loader2 className="w-4 h-4 animate-spin" />
-            <span>{t("game.aiThinking")}</span>
-          </Badge>
-        ) : (
-          <Badge
-            variant={
-              status.kind === "error" || moveErrorMessage
-                ? "destructive"
-                : "secondary"
-            }
-            className="px-4 py-1.5 text-xs font-medium"
-          >
-            {moveErrorMessage ??
-              (status.kind === "connecting"
-                ? t("game.statusConnecting")
-                : status.kind === "connected"
-                  ? t("game.statusConnected")
-                  : t("game.statusError", { detail: status.detail }))}
-          </Badge>
-        )}
-      </div>
+      <PlayerStrip
+        name={t("game.opponentAi")}
+        white={!iAmWhite}
+        captured={aiCaptures}
+        state={
+          isAiThinking && !finished ? (
+            <span className="flex items-center gap-1.5 text-muted-foreground">
+              <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden />
+              {t("game.thinking")}
+            </span>
+          ) : null
+        }
+      />
 
-      {/* Board: width follows the viewport so it always fits on screen */}
-      <div className="relative">
-        <Board
-          board={board}
-          myColor={myColor}
-          selectedPiece={selectedPiece}
-          errorPosition={errorPosition}
-          onSquareClick={handleSquareClick}
-          className="w-[min(92vw,calc(100dvh-14rem),640px)] min-w-[280px]"
-        />
+      {/* Height-bound too, so the board, both strips and the status line fit one screen. */}
+      <Board
+        board={board}
+        myColor={myColor}
+        selectedPiece={selectedPiece}
+        errorPosition={errorPosition}
+        onSquareClick={handleSquareClick}
+        className="w-[min(calc(100vw-2rem),calc(100dvh-22rem),640px)] min-w-[280px]"
+      />
 
-        {/* Endgame Model */}
-        {gameStatus === "FINISHED" && (
-          <div className="absolute inset-0 bg-background/80 backdrop-blur-md flex items-center justify-center z-20 p-4">
-            <Card className="w-full max-w-sm p-6 text-center border-2 shadow-2xl space-y-4 animate-in zoom-in-95">
-              <div className="p-3 rounded-full w-fit mx-auto bg-primary/10">
-                {isWinner ? (
-                  <Trophy className="w-10 h-10 text-amber-500 animate-bounce" />
-                ) : isLoser ? (
-                  <Frown className="w-10 h-10 text-destructive" />
-                ) : (
-                  <Bot className="w-10 h-10 text-muted-foreground" />
-                )}
-              </div>
+      <PlayerStrip
+        name={t("game.you")}
+        white={iAmWhite}
+        captured={myCaptures}
+        state={myTurn ? <span className="text-primary">{t("game.yourTurn")}</span> : null}
+      />
 
-              <CardHeader className="p-0">
-                <CardTitle className="text-2xl font-black">
-                  {isWinner
-                    ? t("game.victory")
-                    : isLoser
-                      ? t("game.defeat")
-                      : t("game.draw")}
-                </CardTitle>
-              </CardHeader>
-
-              <div className="text-sm text-muted-foreground">
-                {winner ? (
-                  <p>
-                    {t("game.winnerLabel")}{" "}
-                    <span className="font-semibold text-foreground">
-                      {isWinner ? t("game.winnerYou") : t("game.winnerAi")}
-                    </span>
-                  </p>
-                ) : (
-                  <p>{t("game.endedInDraw")}</p>
-                )}
-              </div>
-
-              <Button onClick={() => navigate("/")} className="w-full">
-                {t("common.backToDashboard")}
-              </Button>
-            </Card>
+      {finished ? (
+        // The result sits under the board, so the final position stays in full view.
+        <section
+          role="status"
+          className={`mt-1 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-l-4 bg-card px-5 py-4 ${
+            isWinner ? "border-l-success" : isLoser ? "border-l-destructive" : "border-l-muted-foreground"
+          }`}
+        >
+          <div className="mr-auto">
+            <h1 className="text-2xl font-bold">
+              {isWinner ? t("game.victory") : isLoser ? t("game.defeat") : t("game.draw")}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {isWinner ? t("game.resultWin") : winner ? t("game.resultLoss") : t("game.resultDraw")}
+            </p>
           </div>
-        )}
-      </div>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/history" className={buttonVariants({ variant: "outline" })}>
+              {t("game.viewHistory")}
+            </Link>
+            <Button onClick={() => navigate("/")}>{t("common.backToDashboard")}</Button>
+          </div>
+        </section>
+      ) : (
+        <p
+          aria-live="polite"
+          className={`min-h-6 px-1 text-sm ${statusIsError ? "text-destructive" : "text-muted-foreground"}`}
+        >
+          {statusMessage}
+        </p>
+      )}
     </div>
   );
 }
