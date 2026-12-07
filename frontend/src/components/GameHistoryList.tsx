@@ -9,6 +9,8 @@ import type { GameHistoryItemDto } from "@/api/models";
 
 interface GameHistoryListProps {
   games: GameHistoryItemDto[];
+  /** Off where the page already has its own way to start a game. */
+  showStartAction?: boolean;
 }
 
 type Result = "win" | "loss" | "draw" | "inProgress" | "abandoned";
@@ -99,7 +101,7 @@ function Disc({ white }: { white: boolean }) {
   );
 }
 
-export function GameHistoryList({ games }: GameHistoryListProps) {
+export function GameHistoryList({ games, showStartAction = true }: GameHistoryListProps) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const { token } = useAuth();
@@ -108,11 +110,13 @@ export function GameHistoryList({ games }: GameHistoryListProps) {
   if (!games || games.length === 0) {
     return (
       <div className="flex flex-col items-start gap-3 py-6">
-        <h2 className="text-xl font-semibold">{t("history.emptyTitle")}</h2>
+        <p className="text-lg font-semibold">{t("history.emptyTitle")}</p>
         <p className="max-w-prose text-muted-foreground">{t("history.emptyBody")}</p>
-        <Link to="/" className={buttonVariants()}>
-          {t("history.startGame")}
-        </Link>
+        {showStartAction && (
+          <Link to="/" className={buttonVariants()}>
+            {t("history.startGame")}
+          </Link>
+        )}
       </div>
     );
   }
