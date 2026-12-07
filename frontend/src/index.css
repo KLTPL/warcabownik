@@ -113,6 +113,7 @@
   }
   html {
     color-scheme: light;
+    font-size: clamp(1rem, 0.3333vw + 0.7rem, 1.5rem);
   }
   html.dark {
     color-scheme: dark;
@@ -159,7 +160,7 @@
   .board-frame {
     --maple: #e2cca0;
     --walnut: #946642;
-    --frame: clamp(14px, 4.2cqi, 28px);
+    --frame: clamp(0.875rem, 4.2cqi, 1.75rem);
     position: relative;
     padding: var(--frame);
     border-radius: 6px;
@@ -174,7 +175,7 @@
     position: absolute;
     display: grid;
     place-items: center;
-    font-size: clamp(10px, 2.4cqi, 14px);
+    font-size: clamp(0.625rem, 2.4cqi, 0.875rem);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: #c9a04e;

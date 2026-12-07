@@ -149,7 +149,7 @@ export function Game() {
         selectedPiece={selectedPiece}
         errorPosition={errorPosition}
         onSquareClick={handleSquareClick}
-        className="w-[min(calc(100vw-2rem),calc(100dvh-22rem),640px)] min-w-[280px]"
+        className="w-[min(calc(100vw-2rem),calc(100dvh-22rem),40rem)] min-w-[280px]"
       />
 
       <PlayerStrip
