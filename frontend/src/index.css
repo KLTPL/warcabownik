@@ -90,10 +90,10 @@
   --shadow-xl: 0 16px 36px hsl(var(--shadow-tint) / 0.3), 0 4px 10px hsl(var(--shadow-tint) / 0.2);
   --shadow-2xl: 0 28px 60px hsl(var(--shadow-tint) / 0.4);
 
-  /* Type scale, ratio ~1.25 around a 15px body; text-sm (14px) stays for dense UI. */
+  /* Type scale, ratio ~1.25 around a 16px body; text-sm (14px) stays for dense UI. */
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.25rem;
-  --text-base: 0.9375rem;
+  --text-base: 1rem;
   --text-base--line-height: 1.5rem;
   --text-lg: 1.125rem;
   --text-lg--line-height: 1.625rem;
@@ -126,6 +126,11 @@
       transparent 70%
     );
     background-attachment: fixed;
+  }
+  /* One focus look everywhere: 2px brass ring, offset, never animated. */
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
   }
   h1,
   h2,

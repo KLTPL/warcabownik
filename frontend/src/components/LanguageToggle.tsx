@@ -13,10 +13,10 @@ export function LanguageToggle() {
       size="sm"
       onClick={toggleLang}
       aria-label={t("nav.switchLanguage")}
-      className="gap-1.5 px-2 font-semibold uppercase"
+      className="gap-1.5 px-2 text-muted-foreground hover:text-foreground"
     >
       <Languages className="w-4 h-4" />
-      <span className="hidden text-xs sm:inline">
+      <span className="hidden text-xs font-semibold sm:inline">
         {lang === "pl" ? "PL" : "EN"}
       </span>
     </Button>
