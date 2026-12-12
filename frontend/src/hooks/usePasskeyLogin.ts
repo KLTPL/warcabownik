@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/auth-context";
 import { usePasskeySupport } from "@/hooks/usePasskeySupport";
 import { getPasskeyErrorCode, signInWithPasskey } from "@/lib/passkey";
+import { takeReturnTo } from "@/lib/returnTo";
 
 /**
  * Passwordless sign-in: a passkey replaces both the password and 2FA.
@@ -21,7 +22,7 @@ export function usePasskeyLogin() {
 
   const finish = (token: string) => {
     login(token);
-    navigate("/");
+    navigate(takeReturnTo());
   };
   // Read through a ref so the autofill request is not re-armed whenever the
   // auth context hands out a new `login` function.

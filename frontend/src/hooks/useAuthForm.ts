@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/auth-context";
 import { getApiErrorCode } from "@/lib/apiError";
+import { takeReturnTo } from "@/lib/returnTo";
 import type { TwoFactorLocationState } from "@/hooks/useTwoFactorChallenge";
 import {
   useAuthControllerLogin,
@@ -53,7 +54,7 @@ export function useAuthForm() {
     }
     if (!response.access_token) throw new Error("authFailed");
     login(response.access_token);
-    navigate("/");
+    navigate(takeReturnTo());
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

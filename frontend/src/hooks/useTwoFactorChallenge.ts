@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/context/auth-context";
 import { getApiErrorCode } from "@/lib/apiError";
+import { takeReturnTo } from "@/lib/returnTo";
 import { useMfaControllerVerify } from "../api/endpoints/auth/auth";
 
 /** Router state a password login passes to the 2FA prompt. */
@@ -57,7 +58,7 @@ export function useTwoFactorChallenge() {
         data: { mfa_token: mfaToken, code: value.trim() },
       });
       login(access_token);
-      navigate("/", { replace: true });
+      navigate(takeReturnTo(), { replace: true });
     } catch (err) {
       setError(getApiErrorCode(err));
       setCode("");

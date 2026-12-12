@@ -1,8 +1,9 @@
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Check, Clock, Loader2, UserPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ErrorAlert";
+import { RedirectToAuth } from "@/components/RedirectToAuth";
 import { UserAvatar } from "@/components/friends/UserListItem";
 import { useAuth } from "@/context/auth-context";
 import { useFriendActions } from "@/hooks/useFriendActions";
@@ -15,7 +16,7 @@ import type { UserRelationDto } from "../api/models";
 export function AddFriend() {
   const { isLoggedIn } = useAuth();
   const { username = "" } = useParams();
-  if (!isLoggedIn) return <Navigate to="/auth" replace />;
+  if (!isLoggedIn) return <RedirectToAuth />;
   return <AddFriendLanding username={username} />;
 }
 
