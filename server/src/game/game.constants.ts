@@ -42,3 +42,7 @@ export const CORS_ORIGIN = [
   "http://localhost:5173",
   process.env.FRONTEND_URL || "",
 ];
+/** How long a PvP player may be away before the game ends without them. */
+export const ABSENCE_GRACE_MS = 60_000;
+/** How long a game invite can be accepted, both in-app and as a link. */
+export const GAME_INVITE_TTL_MS = 15 * 60_000;

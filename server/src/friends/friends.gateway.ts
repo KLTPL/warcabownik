@@ -9,6 +9,8 @@ import type { Server, Socket } from "socket.io";
 import {
   type FriendRequestAcceptedPayload,
   type FriendRequestReceivedPayload,
+  type GameInviteReceivedPayload,
+  type GameInviteUpdatedPayload,
   type NotificationServerToClientEvents,
   SocketEvents,
 } from "@warcabownik/shared";
@@ -24,7 +26,8 @@ const userRoom = (userId: string) => `user:${userId}`;
 
 /**
  * Push-only channel: each signed-in client joins its user's room on connect,
- * and the friends services emit there when something changes for that user.
+ * and the friends and game-invite services emit there when something changes
+ * for that user.
  * Every open tab of the user gets the event.
  */
 @WebSocketGateway({
@@ -70,5 +73,17 @@ export class FriendsGateway implements OnGatewayConnection {
 
   changed(userId: string) {
     this.server.to(userRoom(userId)).emit(SocketEvents.FRIENDS_CHANGED);
+  }
+
+  gameInviteReceived(userId: string, payload: GameInviteReceivedPayload) {
+    this.server
+      .to(userRoom(userId))
+      .emit(SocketEvents.GAME_INVITE_RECEIVED, payload);
+  }
+
+  gameInviteUpdated(userId: string, payload: GameInviteUpdatedPayload) {
+    this.server
+      .to(userRoom(userId))
+      .emit(SocketEvents.GAME_INVITE_UPDATED, payload);
   }
 }

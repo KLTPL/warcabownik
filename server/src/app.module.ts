@@ -6,6 +6,7 @@ import { AuthModule } from "./auth/auth.module";
 import { UserModule } from "./user/user.module";
 import { GatewayModule } from "./gateway/gateway.module";
 import { FriendsModule } from "./friends/friends.module";
+import { GameInvitesModule } from "./game-invites/game-invites.module";
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { FriendsModule } from "./friends/friends.module";
     UserModule,
     GatewayModule,
     FriendsModule,
+    GameInvitesModule,
   ],
   controllers: [AppController],
 })

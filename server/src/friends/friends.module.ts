@@ -9,5 +9,7 @@ import { AuthModule } from "src/auth/auth.module";
   imports: [AuthModule],
   controllers: [FriendsController],
   providers: [FriendsService, FriendBlocksService, FriendsGateway],
+  // Exported, never provided twice: each instance would serve the namespace.
+  exports: [FriendsGateway],
 })
 export class FriendsModule {}

@@ -16,9 +16,9 @@ datasource db {
 model User {
   id           String   @id @default(uuid())
   email        String   @unique
-  passwordHash String?   
+  passwordHash String?
   username     String   @unique
-  googleId     String?  @unique 
+  googleId     String?  @unique
   githubId     String?  @unique
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -40,6 +40,9 @@ model User {
 
   friendshipsRequested Friendship[] @relation("FriendshipsRequested")
   friendshipsReceived  Friendship[] @relation("FriendshipsReceived")
+
+  gameInvitesSent     GameInvite[] @relation("GameInvitesSent")
+  gameInvitesReceived GameInvite[] @relation("GameInvitesReceived")
 }
 
 model RecoveryCode {
@@ -105,6 +108,28 @@ model Friendship {
   @@index([addresseeId, status])
 }
 
+/// An invitation to a PvP game. A null `recipientId` makes it an open link
+/// invite that anyone signed in may accept; the id is the link's secret.
+model GameInvite {
+  id          String           @id @default(uuid())
+  senderId    String
+  sender      User             @relation("GameInvitesSent", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId String?
+  recipient   User?            @relation("GameInvitesReceived", fields: [recipientId], references: [id], onDelete: Cascade)
+  senderSide  InviteSide       @default(RANDOM)
+  /// A PENDING invite past `expiresAt` is expired; that is never stored.
+  status      GameInviteStatus @default(PENDING)
+  /// The game created when the invite was accepted.
+  gameId      String?          @unique
+  game        Game?            @relation(fields: [gameId], references: [id])
+  expiresAt   DateTime
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([recipientId, status])
+  @@index([senderId, status])
+}
+
 model Game {
   id        String   @id @default(uuid())
   createdAt DateTime @default(now())
@@ -122,7 +147,8 @@ model Game {
 
   boardStateJson String @default("[]")
 
-  moves Move[]
+  moves  Move[]
+  invite GameInvite?
 }
 
 model Move {
@@ -153,4 +179,17 @@ enum FriendshipStatus {
   PENDING
   ACCEPTED
   BLOCKED
+}
+
+enum InviteSide {
+  WHITE
+  BLACK
+  RANDOM
+}
+
+enum GameInviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
 }
