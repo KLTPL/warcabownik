@@ -52,6 +52,7 @@ export interface GameState {
   boardStateJson: string;
   status: GameStatus;
   winnerId: string | null;
+  turn: Side;
 }
 
 export interface MovePayload {

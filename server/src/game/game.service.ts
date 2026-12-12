@@ -20,9 +20,14 @@ import {
 } from "./game.constants";
 import { GameState, MovePayload, Side } from "@warcabownik/shared";
 
-export interface GameWithMoves extends GameState {
+/** A game as stored: `turn` is derived from its moves, never persisted. */
+export type StoredGame = Omit<GameState, "turn">;
+
+export interface GameWithMoves extends StoredGame {
   moves: Move[];
 }
+
+const sideOf = (isWhite: boolean): Side => (isWhite ? Side.WHITE : Side.BLACK);
 
 @Injectable()
 export class GameService {
@@ -179,7 +184,8 @@ export class GameService {
       },
     });
 
-    return { game: updatedGame as GameState, canContinueCapture };
+    const state: GameState = { ...updatedGame, turn: sideOf(nextTurnIsWhite) };
+    return { game: state, canContinueCapture };
   }
 
   private async getValidGame(gameId: string): Promise<GameWithMoves> {
@@ -200,7 +206,7 @@ export class GameService {
   }
 
   private verifyPlayerTurn(
-    game: GameState,
+    game: StoredGame,
     playerId: string | null,
     isWhiteTurn: boolean,
   ): void {
@@ -218,7 +224,7 @@ export class GameService {
     newBoard: string[][],
     nextTurnIsWhite: boolean,
     isWhiteTurn: boolean,
-    game: GameState,
+    game: StoredGame,
   ): { status: GameStatus; winnerId: string | null } {
     let status: GameStatus = game.status;
     let winnerId: string | null = game.winnerId;
@@ -330,7 +336,10 @@ export class GameService {
       if ((aiPlaysWhite && isWhiteTurn) || (aiPlaysBlack && !isWhiteTurn)) {
         this.logger.log(`Resuming AI turn for game ${gameId} on tab open.`);
 
-        const updatedGame = await this.processAiTurns(gameId, game);
+        const updatedGame = await this.processAiTurns(gameId, {
+          ...game,
+          turn: sideOf(isWhiteTurn),
+        });
         return updatedGame;
       }
 
@@ -362,15 +371,19 @@ export class GameService {
     return { games, total, page, totalPages: Math.ceil(total / limit) };
   }
 
-  public async getGameById(gameId: string) {
+  public async getGameById(gameId: string): Promise<GameState> {
     const game = await this.prisma.game.findUnique({
       where: { id: gameId },
+      include: { moves: true },
     });
 
     if (!game) {
       throw new BadRequestException("GameNotFound");
     }
 
-    return game;
+    const { moves, ...stored } = game;
+    const board = JSON.parse(game.boardStateJson) as string[][];
+    const isWhiteTurn = this.determineIsWhiteTurn({ ...stored, moves }, board);
+    return { ...stored, turn: sideOf(isWhiteTurn) };
   }
 }

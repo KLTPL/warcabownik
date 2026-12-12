@@ -37,6 +37,8 @@ export interface GameState {
   boardStateJson: string;
   status: GameStatus;
   winnerId: string | null;
+  /** Whose move it is; meaningless once the game is over. */
+  turn: Side;
 }
 
 // Socket.io Acknowledgement Responses
