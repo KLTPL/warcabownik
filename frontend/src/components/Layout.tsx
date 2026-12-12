@@ -10,6 +10,8 @@ import { WarmupBanner } from "@/components/WarmupBanner";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { AccountMenu } from "@/components/AccountMenu";
 import { useFriendNotifications } from "@/hooks/useFriendNotifications";
+import { useGameInviteNotifications } from "@/hooks/useGameInviteNotifications";
+import { useNotificationSocket } from "@/hooks/useNotificationSocket";
 import { useFriendsControllerListRequests } from "@/api/endpoints/friends/friends";
 
 /** A checker seen from above: the brand mark beside the name. */
@@ -66,7 +68,9 @@ export function Layout() {
   const location = useLocation();
   const warmupPhase = useServiceWarmup();
   const { t } = useTranslation();
-  useFriendNotifications();
+  const notificationSocket = useNotificationSocket();
+  useFriendNotifications(notificationSocket);
+  useGameInviteNotifications(notificationSocket);
   const { data: friendRequests } = useFriendsControllerListRequests({
     query: { enabled: isLoggedIn },
   });

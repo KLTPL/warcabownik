@@ -6,6 +6,7 @@ import { Side } from "@warcabownik/shared";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Board } from "@/components/Board";
+import { OpponentAwayBanner } from "@/components/game/OpponentAwayBanner";
 import { useGame, type Board as BoardState } from "@/hooks/useGame";
 import { useErrorMessage } from "@/i18n/errorKeys";
 
@@ -86,6 +87,10 @@ export function Game() {
     isWinner,
     isLoser,
     myColor,
+    isPvp,
+    opponentName,
+    isMyTurn,
+    opponentAwayUntil,
     handleSquareClick,
   } = useGame(id);
 
@@ -98,10 +103,48 @@ export function Game() {
   const whiteLeft = countPieces(board, true);
   const blackLeft = countPieces(board, false);
   const myCaptures = PIECES_PER_SIDE - (iAmWhite ? blackLeft : whiteLeft);
-  const aiCaptures = PIECES_PER_SIDE - (iAmWhite ? whiteLeft : blackLeft);
+  const opponentCaptures = PIECES_PER_SIDE - (iAmWhite ? whiteLeft : blackLeft);
 
-  const finished = gameStatus === "FINISHED";
-  const myTurn = !finished && !isAiThinking && status.kind === "connected";
+  const abandoned = gameStatus === "ABANDONED";
+  const over = gameStatus === "FINISHED" || abandoned;
+  const connected = status.kind === "connected";
+  const myTurn = !over && connected && isMyTurn && !isAiThinking;
+  const opponentAway = isPvp && !over && opponentAwayUntil !== null;
+
+  const opponentState = over ? null : isPvp ? (
+    !isMyTurn && connected ? (
+      <span className="text-muted-foreground">{t("game.opponentTurn")}</span>
+    ) : null
+  ) : isAiThinking ? (
+    <span className="flex items-center gap-1.5 text-muted-foreground">
+      <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden />
+      {t("game.thinking")}
+    </span>
+  ) : null;
+
+  const resultTitle = isWinner
+    ? t("game.victory")
+    : isLoser
+      ? t("game.defeat")
+      : abandoned
+        ? t("game.abandonedTitle")
+        : t("game.draw");
+
+  const resultDetail = abandoned
+    ? isWinner
+      ? t("game.opponentLeft")
+      : isLoser
+        ? t("game.youLeft")
+        : t("game.abandonedNoWinner")
+    : isWinner
+      ? isPvp
+        ? t("game.resultWinPlayer")
+        : t("game.resultWin")
+      : winner
+        ? isPvp
+          ? t("game.resultLossPlayer")
+          : t("game.resultLoss")
+        : t("game.resultDraw");
 
   const statusMessage =
     moveErrorMessage ??
@@ -129,17 +172,12 @@ export function Game() {
       </div>
 
       <PlayerStrip
-        name={t("game.opponentAi")}
-        white={!iAmWhite}
-        captured={aiCaptures}
-        state={
-          isAiThinking && !finished ? (
-            <span className="flex items-center gap-1.5 text-muted-foreground">
-              <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden />
-              {t("game.thinking")}
-            </span>
-          ) : null
+        name={
+          isPvp ? (opponentName ?? t("game.opponentPlayer")) : t("game.opponentAi")
         }
+        white={!iAmWhite}
+        captured={opponentCaptures}
+        state={opponentState}
       />
 
       {/* Height-bound too, so the board, both strips and the status line fit one screen. */}
@@ -159,7 +197,9 @@ export function Game() {
         state={myTurn ? <span className="text-primary">{t("game.yourTurn")}</span> : null}
       />
 
-      {finished ? (
+      {opponentAway && <OpponentAwayBanner until={opponentAwayUntil} />}
+
+      {over ? (
         // The result sits under the board, so the final position stays in full view.
         <section
           role="status"
@@ -168,12 +208,8 @@ export function Game() {
           }`}
         >
           <div className="mr-auto">
-            <h1 className="text-2xl font-bold">
-              {isWinner ? t("game.victory") : isLoser ? t("game.defeat") : t("game.draw")}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              {isWinner ? t("game.resultWin") : winner ? t("game.resultLoss") : t("game.resultDraw")}
-            </p>
+            <h1 className="text-2xl font-bold">{resultTitle}</h1>
+            <p className="text-sm text-muted-foreground">{resultDetail}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link to="/history" className={buttonVariants({ variant: "outline" })}>

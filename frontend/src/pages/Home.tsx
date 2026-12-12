@@ -10,6 +10,7 @@ import { useAuth } from "@/context/auth-context";
 import { Board } from "@/components/Board";
 import { GameHistoryList } from "@/components/GameHistoryList";
 import { FriendsSummaryCard } from "@/components/friends/FriendsSummaryCard";
+import { MultiplayerCard } from "@/components/multiplayer/MultiplayerCard";
 import type { Board as BoardState, BoardCell } from "@/hooks/useGame";
 import { useGameControllerGetHistory, useGameControllerCreateAiGame } from "../api/endpoints/game/game";
 import { CreateAiGameDtoSide } from "../api/models";
@@ -184,12 +185,6 @@ export function Home() {
             {t("home.createError")}
           </p>
         )}
-
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Users className="size-4" aria-hidden />
-          {t("home.multiplayerSoon")}
-          <span className="rounded-full border px-2 py-0.5 text-xs">{t("home.multiplayerBadge")}</span>
-        </p>
       </section>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -215,7 +210,10 @@ export function Home() {
           </CardContent>
         </Card>
 
-        <FriendsSummaryCard />
+        <div className="space-y-6">
+          <MultiplayerCard />
+          <FriendsSummaryCard />
+        </div>
       </div>
     </div>
   );

@@ -23,3 +23,14 @@ export function uniqueViolationConstraint(error: unknown): string | null {
   const constraint = meta?.driverAdapterError?.cause?.constraint;
   return constraint?.index ?? constraint?.fields?.join(",") ?? "";
 }
+
+/**
+ * Whether the error is P2025: an update or delete found no row to act on,
+ * e.g. because a conditional `where` no longer matched.
+ */
+export function isRecordNotFound(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2025"
+  );
+}

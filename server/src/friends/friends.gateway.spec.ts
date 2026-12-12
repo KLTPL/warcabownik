@@ -78,4 +78,35 @@ describe("FriendsGateway emitters", () => {
       { requestId: "r1", from },
     );
   });
+
+  it("pushes game invites and their updates to the target user's room", () => {
+    const from = { id: "alice", username: "Alice" };
+    const received = {
+      inviteId: "i1",
+      from,
+      expiresAt: "2026-12-12T12:00:00Z",
+    };
+    const updated = {
+      inviteId: "i1",
+      status: "ACCEPTED" as const,
+      gameId: "g1",
+      by: from,
+    };
+
+    gateway.gameInviteReceived("bob", received);
+    gateway.gameInviteUpdated("carol", updated);
+
+    expect(to).toHaveBeenNthCalledWith(1, "user:bob");
+    expect(emitToRoom).toHaveBeenNthCalledWith(
+      1,
+      SocketEvents.GAME_INVITE_RECEIVED,
+      received,
+    );
+    expect(to).toHaveBeenNthCalledWith(2, "user:carol");
+    expect(emitToRoom).toHaveBeenNthCalledWith(
+      2,
+      SocketEvents.GAME_INVITE_UPDATED,
+      updated,
+    );
+  });
 });

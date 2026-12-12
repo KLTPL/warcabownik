@@ -20,8 +20,43 @@ import {
 } from "./game.constants";
 import { GameState, MovePayload, Side } from "@warcabownik/shared";
 
-export interface GameWithMoves extends GameState {
+/** A game as stored: whose turn it is and who plays are derived. */
+export type StoredGame = Omit<
+  GameState,
+  "turn" | "whiteUsername" | "blackUsername"
+>;
+
+export interface GameWithMoves extends StoredGame {
   moves: Move[];
+}
+
+/** Include both players' usernames, for the state sent to clients. */
+const WITH_PLAYER_NAMES = {
+  whitePlayer: { select: { username: true } },
+  blackPlayer: { select: { username: true } },
+} as const;
+
+interface PlayerNames {
+  whitePlayer: { username: string } | null;
+  blackPlayer: { username: string } | null;
+}
+
+/** The state clients get: the stored game, whose turn it is, who plays. */
+function toGameState(
+  game: StoredGame & PlayerNames,
+  isWhiteTurn: boolean,
+): GameState {
+  return {
+    id: game.id,
+    whitePlayerId: game.whitePlayerId,
+    blackPlayerId: game.blackPlayerId,
+    boardStateJson: game.boardStateJson,
+    status: game.status,
+    winnerId: game.winnerId,
+    turn: isWhiteTurn ? Side.WHITE : Side.BLACK,
+    whiteUsername: game.whitePlayer?.username ?? null,
+    blackUsername: game.blackPlayer?.username ?? null,
+  };
 }
 
 @Injectable()
@@ -70,7 +105,11 @@ export class GameService {
 
     const playerResult = await this.applyMove(gameId, userId, move);
 
+    const { whitePlayerId, blackPlayerId } = playerResult.game;
+    const opponentIsHuman = !!whitePlayerId && !!blackPlayerId;
+
     if (
+      opponentIsHuman ||
       playerResult.canContinueCapture ||
       playerResult.game.status === "FINISHED"
     ) {
@@ -173,15 +212,21 @@ export class GameService {
           },
         },
       },
+      include: WITH_PLAYER_NAMES,
     });
 
-    return { game: updatedGame as GameState, canContinueCapture };
+    return {
+      game: toGameState(updatedGame, nextTurnIsWhite),
+      canContinueCapture,
+    };
   }
 
-  private async getValidGame(gameId: string): Promise<GameWithMoves> {
+  private async getValidGame(
+    gameId: string,
+  ): Promise<GameWithMoves & PlayerNames> {
     const game = await this.prisma.game.findUnique({
       where: { id: gameId },
-      include: { moves: true },
+      include: { moves: true, ...WITH_PLAYER_NAMES },
     });
 
     if (!game) {
@@ -196,7 +241,7 @@ export class GameService {
   }
 
   private verifyPlayerTurn(
-    game: GameState,
+    game: StoredGame,
     playerId: string | null,
     isWhiteTurn: boolean,
   ): void {
@@ -214,7 +259,7 @@ export class GameService {
     newBoard: string[][],
     nextTurnIsWhite: boolean,
     isWhiteTurn: boolean,
-    game: GameState,
+    game: StoredGame,
   ): { status: GameStatus; winnerId: string | null } {
     let status: GameStatus = game.status;
     let winnerId: string | null = game.winnerId;
@@ -326,7 +371,10 @@ export class GameService {
       if ((aiPlaysWhite && isWhiteTurn) || (aiPlaysBlack && !isWhiteTurn)) {
         this.logger.log(`Resuming AI turn for game ${gameId} on tab open.`);
 
-        const updatedGame = await this.processAiTurns(gameId, game);
+        const updatedGame = await this.processAiTurns(
+          gameId,
+          toGameState(game, isWhiteTurn),
+        );
         return updatedGame;
       }
 
@@ -358,15 +406,17 @@ export class GameService {
     return { games, total, page, totalPages: Math.ceil(total / limit) };
   }
 
-  public async getGameById(gameId: string) {
+  public async getGameById(gameId: string): Promise<GameState> {
     const game = await this.prisma.game.findUnique({
       where: { id: gameId },
+      include: { moves: true, ...WITH_PLAYER_NAMES },
     });
 
     if (!game) {
       throw new BadRequestException("GameNotFound");
     }
 
-    return game;
+    const board = JSON.parse(game.boardStateJson) as string[][];
+    return toGameState(game, this.determineIsWhiteTurn(game, board));
   }
 }

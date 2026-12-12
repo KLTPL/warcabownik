@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 // Stable codes thrown by the server (see server/src/**: game.service.ts,
 // auth.service.ts, mfa.service.ts, passkey/*.service.ts, token.service.ts,
-// user.service.ts, friends/*.service.ts, the auth guards and the auth DTOs), plus client-only codes
+// user.service.ts, friends/*.service.ts, game-invites.service.ts, the auth guards and the auth DTOs), plus client-only codes
 // (authFailed, unexpected, PasskeyAlreadyRegistered, PasskeyBrowserError).
 const ERROR_CODES = [
   "InvalidCredentials",
@@ -41,6 +41,11 @@ const ERROR_CODES = [
   "FriendNotFound",
   "UserBlocked",
   "BlockNotFound",
+  "NotFriends",
+  "GameInviteNotFound",
+  "GameInviteExpired",
+  "GameInviteNotPending",
+  "CannotAcceptOwnInvite",
   "authFailed",
   "unexpected",
 ] as const;
