@@ -44,6 +44,9 @@ export interface GameState {
   winnerId: string | null;
   /** Whose move it is; meaningless once the game is over. */
   turn: Side;
+  /** Null for the AI's side. */
+  whiteUsername: string | null;
+  blackUsername: string | null;
 }
 
 /**

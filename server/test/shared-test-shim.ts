@@ -78,6 +78,8 @@ export interface GameState {
   status: GameStatus;
   winnerId: string | null;
   turn: Side;
+  whiteUsername: string | null;
+  blackUsername: string | null;
 }
 
 export interface MovePayload {

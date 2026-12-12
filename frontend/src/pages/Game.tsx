@@ -88,6 +88,7 @@ export function Game() {
     isLoser,
     myColor,
     isPvp,
+    opponentName,
     isMyTurn,
     opponentAwayUntil,
     handleSquareClick,
@@ -171,7 +172,9 @@ export function Game() {
       </div>
 
       <PlayerStrip
-        name={isPvp ? t("game.opponentPlayer") : t("game.opponentAi")}
+        name={
+          isPvp ? (opponentName ?? t("game.opponentPlayer")) : t("game.opponentAi")
+        }
         white={!iAmWhite}
         captured={opponentCaptures}
         state={opponentState}

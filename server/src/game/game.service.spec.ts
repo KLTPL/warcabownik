@@ -161,6 +161,8 @@ describe("GameService.playTurn", () => {
     whitePlayerId: "human-1",
     blackPlayerId,
     turn: Side.BLACK,
+    whiteUsername: "Human",
+    blackUsername: blackPlayerId ? "Rival" : null,
   });
 
   beforeEach(() => {
@@ -240,6 +242,8 @@ describe("GameService turn reporting", () => {
           boardStateJson: data.boardStateJson,
           status: data.status,
           winnerId: data.winnerId,
+          whitePlayer: { username: "Alice" },
+          blackPlayer: { username: "Bob" },
         })),
       },
     };
@@ -284,6 +288,24 @@ describe("GameService turn reporting", () => {
     });
 
     expect(game.turn).toBe(Side.BLACK);
+    expect(game).toMatchObject({
+      whiteUsername: "Alice",
+      blackUsername: "Bob",
+    });
+  });
+
+  it("names the players, and nobody for the AI's side", async () => {
+    prisma.game.findUnique.mockResolvedValue({
+      ...storedGame(boardWith({ b3: "w", a8: "b" })),
+      blackPlayerId: null,
+      whitePlayer: { username: "Alice" },
+      blackPlayer: null,
+    });
+
+    await expect(service.getGameById("game-1")).resolves.toMatchObject({
+      whiteUsername: "Alice",
+      blackUsername: null,
+    });
   });
 
   it("keeps the turn while a capture can continue", async () => {

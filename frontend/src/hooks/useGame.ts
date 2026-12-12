@@ -59,6 +59,8 @@ export function useGame(gameId: string | undefined) {
   const [awaitingServer, setAwaitingServer] = useState(false);
   const [myColor, setMyColor] = useState<Side | null>(null);
   const [isPvp, setIsPvp] = useState(false);
+  // The other player's username; null in AI games and for spectators.
+  const [opponentName, setOpponentName] = useState<string | null>(null);
   // Null until the first state arrives, so nothing can be moved before it.
   const [turn, setTurn] = useState<Side | null>(null);
   // When an away PvP opponent forfeits, in ms; null while they're here.
@@ -109,6 +111,13 @@ export function useGame(gameId: string | undefined) {
       const numericBoard = parseBoard(updatedGame.boardStateJson);
       const pvp = !!updatedGame.whitePlayerId && !!updatedGame.blackPlayerId;
       setIsPvp(pvp);
+      setOpponentName(
+        updatedGame.whitePlayerId === myId
+          ? updatedGame.blackUsername
+          : updatedGame.blackPlayerId === myId
+            ? updatedGame.whiteUsername
+            : null
+      );
 
       const show = () => {
         setBoard(numericBoard);
@@ -221,6 +230,7 @@ export function useGame(gameId: string | undefined) {
     isLoser,
     myColor,
     isPvp,
+    opponentName,
     isMyTurn,
     opponentAwayUntil,
     handleSquareClick,
