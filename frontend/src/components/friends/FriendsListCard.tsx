@@ -1,15 +1,17 @@
-import { Ban, Loader2, UserMinus } from "lucide-react";
+import { Ban, Loader2, Swords, UserMinus } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { LoadError } from "@/components/LoadError";
 import { ConfirmAction } from "@/components/friends/ConfirmAction";
 import { SectionCard } from "@/components/SectionCard";
 import { UserListItem } from "@/components/friends/UserListItem";
 import { formatDate } from "@/components/friends/formatDate";
+import { InviteToGameDialog } from "@/components/multiplayer/InviteToGameDialog";
 import { useFriendActions } from "@/hooks/useFriendActions";
 import { useFriendsControllerList } from "../../api/endpoints/friends/friends";
 
-/** Accepted friends, each removable or blockable. */
+/** Accepted friends: invite one to a game, remove or block them. */
 export function FriendsListCard() {
   const { t, i18n } = useTranslation();
   const actions = useFriendActions();
@@ -37,6 +39,23 @@ export function FriendsListCard() {
               date: formatDate(since, i18n.language),
             })}
           >
+            <InviteToGameDialog
+              friend={user}
+              trigger={(open) => (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-muted-foreground hover:text-primary"
+                  aria-label={t("invites.inviteNamed", {
+                    username: user.username,
+                  })}
+                  title={t("invites.inviteNamed", { username: user.username })}
+                  onClick={open}
+                >
+                  <Swords />
+                </Button>
+              )}
+            />
             <ConfirmAction
               icon={UserMinus}
               label={t("friends.removeNamed", { username: user.username })}

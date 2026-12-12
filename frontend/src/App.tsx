@@ -14,6 +14,7 @@ import { TwoFactor } from "./pages/TwoFactor";
 import { Security } from "./pages/Security";
 import { Friends } from "./pages/Friends";
 import { AddFriend } from "./pages/AddFriend";
+import { PlayInvite } from "./pages/PlayInvite";
 
 export default function App() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
                   <Route path="history" element={<GameHistory />} />
                   <Route path="friends" element={<Friends />} />
                   <Route path="friends/add/:username" element={<AddFriend />} />
+                  <Route path="play/:inviteId" element={<PlayInvite />} />
                 </Route>
               </Routes>
             </BrowserRouter>

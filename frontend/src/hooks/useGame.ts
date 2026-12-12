@@ -7,15 +7,26 @@ import {
   SocketEvents,
   SocketStatus,
   type GameState,
+  type PlayerPresencePayload,
   Side,
 } from "@warcabownik/shared";
 import { useAuth } from "@/context/auth-context";
 import { decodeJwtPayload } from "@/lib/jwt";
+import {
+  applyMove,
+  type Board,
+  type BoardCell,
+  type BoardPosition,
+  getInitialBoard,
+  parseBoard,
+  squareName,
+} from "@/lib/board";
 
-export interface BoardPosition {
-  x: number;
-  y: number;
-}
+// Board types live with the board helpers; re-exported for the screen.
+export type { Board, BoardCell, BoardPosition } from "@/lib/board";
+
+// Lets the player see their own move land before the AI answers it.
+const AI_REPLY_DELAY_MS = 800;
 
 // Kept as a discriminated union rather than a display string: the UI picks the
 // badge variant from `kind`, so translating the label can never change styling.
@@ -23,25 +34,6 @@ export type ConnectionStatus =
   | { kind: "connecting" }
   | { kind: "connected" }
   | { kind: "error"; detail: string };
-
-export type BoardCell = 0 | 1 | 2 | 3 | 4;
-export type Board = BoardCell[][];
-
-const getInitialBoard = (): Board => {
-  return Array(8)
-    .fill(null)
-    .map((_, y) =>
-      Array(8)
-        .fill(0)
-        .map((_, x) => {
-          if ((x + y) % 2 === 1) {
-            if (y < 3) return 1;
-            if (y > 4) return 2;
-          }
-          return 0;
-        })
-    );
-};
 
 const getMyUserId = (): string | null => {
   const token = localStorage.getItem("token");
@@ -63,9 +55,17 @@ export function useGame(gameId: string | undefined) {
   });
   const [gameStatus, setGameStatus] = useState<string>("IN_PROGRESS");
   const [winner, setWinner] = useState<string | null>(null);
-  const [isAiThinking, setIsAiThinking] = useState(false);
+  // A move was sent and its result (and in AI games, the reply) not shown yet.
+  const [awaitingServer, setAwaitingServer] = useState(false);
   const [myColor, setMyColor] = useState<Side | null>(null);
-  const [board, setBoard] = useState<Board>(getInitialBoard());
+  const [isPvp, setIsPvp] = useState(false);
+  // Null until the first state arrives, so nothing can be moved before it.
+  const [turn, setTurn] = useState<Side | null>(null);
+  // When an away PvP opponent forfeits, in ms; null while they're here.
+  const [opponentAwayUntil, setOpponentAwayUntil] = useState<number | null>(
+    null
+  );
+  const [board, setBoard] = useState<Board>(getInitialBoard);
   const [selectedPiece, setSelectedPiece] = useState<BoardPosition | null>(
     null
   );
@@ -80,6 +80,7 @@ export function useGame(gameId: string | undefined) {
   const myId = getMyUserId();
   const isWinner = winner === myId;
   const isLoser = winner !== null && winner !== myId;
+  const isMyTurn = myColor !== null && turn === myColor;
 
   useEffect(() => {
     if (!gameId) return;
@@ -105,28 +106,35 @@ export function useGame(gameId: string | undefined) {
         return prev;
       });
 
-      const rawBoard: string[][] = JSON.parse(updatedGame.boardStateJson);
-      const numericBoard: Board = rawBoard.map((row: string[]) =>
-        row.map((cell: string): BoardCell => {
-          if (cell === "w") return 1;
-          if (cell === "W") return 3;
-          if (cell === "b") return 2;
-          if (cell === "B") return 4;
-          return 0;
-        })
-      );
+      const numericBoard = parseBoard(updatedGame.boardStateJson);
+      const pvp = !!updatedGame.whitePlayerId && !!updatedGame.blackPlayerId;
+      setIsPvp(pvp);
+
+      const show = () => {
+        setBoard(numericBoard);
+        setTurn(updatedGame.turn);
+        setAwaitingServer(false);
+        if (updatedGame.status) setGameStatus(updatedGame.status);
+        if (updatedGame.winnerId !== undefined) setWinner(updatedGame.winnerId);
+      };
 
       if (aiDelayTimeoutRef.current) {
         clearTimeout(aiDelayTimeoutRef.current);
       }
-
-      aiDelayTimeoutRef.current = setTimeout(() => {
-        setBoard(numericBoard);
-        setIsAiThinking(false);
-        if (updatedGame.status) setGameStatus(updatedGame.status);
-        if (updatedGame.winnerId !== undefined) setWinner(updatedGame.winnerId);
-      }, 800);
+      // A human opponent's move needs no staging.
+      if (pvp) show();
+      else aiDelayTimeoutRef.current = setTimeout(show, AI_REPLY_DELAY_MS);
     });
+
+    newSocket.on(
+      SocketEvents.PLAYER_PRESENCE,
+      ({ userId, online, forfeitAt }: PlayerPresencePayload) => {
+        if (userId === myId) return;
+        setOpponentAwayUntil(
+          !online && forfeitAt ? new Date(forfeitAt).getTime() : null
+        );
+      }
+    );
 
     newSocket.on("connect_error", (err) => {
       setStatus({ kind: "error", detail: err.message });
@@ -147,18 +155,18 @@ export function useGame(gameId: string | undefined) {
       }
       newSocket.off(SocketEvents.EXCEPTION);
       newSocket.off(SocketEvents.GAME_STATE_UPDATE);
+      newSocket.off(SocketEvents.PLAYER_PRESENCE);
       newSocket.disconnect();
       socketRef.current = null;
     };
   }, [gameId, logout, navigate, myId]);
 
   const handleSquareClick = (x: number, y: number): void => {
-    if (isAiThinking || gameStatus === "FINISHED") return;
+    if (awaitingServer || gameStatus !== "IN_PROGRESS" || !isMyTurn) return;
     if ((x + y) % 2 === 0) return;
 
     const piece = board[y][x];
-    const myPieceCodes: BoardCell[] =
-      myColor === Side.BLACK ? [2, 4] : [1, 3];
+    const myPieceCodes: BoardCell[] = myColor === Side.BLACK ? [2, 4] : [1, 3];
 
     if (myPieceCodes.includes(piece)) {
       setMoveError(null);
@@ -170,50 +178,19 @@ export function useGame(gameId: string | undefined) {
 
     const socket = socketRef.current;
     if (piece === 0 && selectedPiece && socket) {
-      const fromX = selectedPiece.x;
-      const fromY = selectedPiece.y;
-      const toX = x;
-      const toY = y;
+      const from = selectedPiece;
+      const to = { x, y };
+      const rollbackBoard = board;
 
-      const rollbackBoard = board.map((row) => [...row]);
-      const optimisticBoard = board.map((row) => [...row]);
-      const movingPiece = optimisticBoard[fromY][fromX];
-
-      optimisticBoard[fromY][fromX] = 0;
-
-      let finalPiece = movingPiece;
-      if (movingPiece === 1 && toY === 7) {
-        finalPiece = 3;
-      } else if (movingPiece === 2 && toY === 0) {
-        finalPiece = 4;
-      }
-      optimisticBoard[toY][toX] = finalPiece;
-
-      if (Math.abs(toX - fromX) === 2 && Math.abs(toY - fromY) === 2) {
-        const capturedX = (fromX + toX) / 2;
-        const capturedY = (fromY + toY) / 2;
-        optimisticBoard[capturedY][capturedX] = 0;
-      }
-
-      setBoard(optimisticBoard);
+      setBoard(applyMove(board, from, to));
       setSelectedPiece(null);
-      setIsAiThinking(true);
-
-      const fromCol = String.fromCharCode(97 + fromX);
-      const fromRow = fromY + 1;
-      const fromPosition = `${fromCol}${fromRow}`;
-
-      const toCol = String.fromCharCode(97 + toX);
-      const toRow = toY + 1;
-      const toPosition = `${toCol}${toRow}`;
-
-      const attemptedPiece = { x: fromX, y: fromY };
+      setAwaitingServer(true);
 
       socket.emit(
         SocketEvents.SEND_PLAYER_MOVE,
         {
           gameId: gameId!,
-          move: { fromPosition, toPosition },
+          move: { fromPosition: squareName(from), toPosition: squareName(to) },
         },
         (response) => {
           if (response.status === SocketStatus.ERROR) {
@@ -221,8 +198,8 @@ export function useGame(gameId: string | undefined) {
               clearTimeout(aiDelayTimeoutRef.current);
             }
             setBoard(rollbackBoard);
-            setIsAiThinking(false);
-            setErrorPosition(attemptedPiece);
+            setAwaitingServer(false);
+            setErrorPosition(from);
             setMoveError(response.message);
             setTimeout(() => setErrorPosition(null), 500);
           }
@@ -239,11 +216,13 @@ export function useGame(gameId: string | undefined) {
     status,
     gameStatus,
     winner,
-    isAiThinking,
+    isAiThinking: awaitingServer && !isPvp,
     isWinner,
     isLoser,
     myColor,
+    isPvp,
+    isMyTurn,
+    opponentAwayUntil,
     handleSquareClick,
   };
 }
-

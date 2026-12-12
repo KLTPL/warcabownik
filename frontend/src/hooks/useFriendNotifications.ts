@@ -3,16 +3,15 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Toast } from "@base-ui/react/toast";
-import { io, type Socket } from "socket.io-client";
 import {
-  type NotificationServerToClientEvents,
+  type FriendRequestAcceptedPayload,
+  type FriendRequestReceivedPayload,
   SocketEvents,
 } from "@warcabownik/shared";
 import { useAuth } from "@/context/auth-context";
+import type { NotificationSocket } from "@/hooks/useNotificationSocket";
 import { invalidateFriendQueries } from "@/lib/friendQueries";
 import { useFriendsControllerListRequests } from "@/api/endpoints/friends/friends";
-
-type NotificationSocket = Socket<NotificationServerToClientEvents>;
 
 const REQUEST_TOAST_TIMEOUT_MS = 10_000;
 const FRIENDS_PATH = "/friends";
@@ -25,16 +24,16 @@ const requestToastId = (requestId: string) =>
 const acceptedToastId = (userId: string) => `${TOAST_PREFIX}accepted:${userId}`;
 
 /**
- * Keeps a `/notifications` socket open while signed in: friends changes
- * made by other users refresh the friends data at once, and new or accepted
- * requests also show a toast. Must sit inside the router and Toast.Provider.
+ * Listens on the `/notifications` socket: friends changes made by other
+ * users refresh the friends data at once, and new or accepted requests also
+ * show a toast. Must sit inside the router and Toast.Provider.
  *
  * Toast timers pause while the window is unfocused, so the toasts are also
  * closed in code: on opening the friends page, and when the request a toast
  * announces is no longer pending.
  */
-export function useFriendNotifications() {
-  const { token, logout } = useAuth();
+export function useFriendNotifications(socket: NotificationSocket | null) {
+  const { token } = useAuth();
   const queryClient = useQueryClient();
   const toastManager = Toast.useToastManager();
   const navigate = useNavigate();
@@ -44,25 +43,11 @@ export function useFriendNotifications() {
     query: { enabled: token !== null },
   });
 
-  // The socket lives as long as the token; the handlers read the latest
-  // render's helpers through this ref instead of reconnecting when they change.
-  const latest = useRef({
-    queryClient,
-    toastManager,
-    navigate,
-    pathname,
-    t,
-    logout,
-  });
+  // The handlers read the latest render's helpers through this ref instead
+  // of resubscribing when they change.
+  const latest = useRef({ queryClient, toastManager, navigate, pathname, t });
   useEffect(() => {
-    latest.current = {
-      queryClient,
-      toastManager,
-      navigate,
-      pathname,
-      t,
-      logout,
-    };
+    latest.current = { queryClient, toastManager, navigate, pathname, t };
   });
 
   const onFriendsPage = pathname.startsWith(FRIENDS_PATH);
@@ -87,12 +72,8 @@ export function useFriendNotifications() {
   }, [requests]);
 
   useEffect(() => {
-    if (!token) return;
+    if (!socket) return;
 
-    const socket: NotificationSocket = io(
-      `${import.meta.env.VITE_SERVER_URL}/notifications`,
-      { auth: { token } }
-    );
     const refresh = () =>
       void invalidateFriendQueries(latest.current.queryClient);
 
@@ -121,7 +102,10 @@ export function useFriendNotifications() {
       });
     };
 
-    socket.on(SocketEvents.FRIEND_REQUEST_RECEIVED, ({ requestId, from }) => {
+    const onRequestReceived = ({
+      requestId,
+      from,
+    }: FriendRequestReceivedPayload) => {
       refresh();
       const { t } = latest.current;
       show(
@@ -130,9 +114,9 @@ export function useFriendNotifications() {
         t("friends.toastRequestBody", { username: from.username }),
         REQUEST_TOAST_TIMEOUT_MS
       );
-    });
+    };
 
-    socket.on(SocketEvents.FRIEND_REQUEST_ACCEPTED, ({ friend }) => {
+    const onRequestAccepted = ({ friend }: FriendRequestAcceptedPayload) => {
       refresh();
       const { t } = latest.current;
       show(
@@ -140,24 +124,19 @@ export function useFriendNotifications() {
         t("friends.toastAcceptedTitle"),
         t("friends.toastAcceptedBody", { username: friend.username })
       );
-    });
+    };
 
+    socket.on(SocketEvents.FRIEND_REQUEST_RECEIVED, onRequestReceived);
+    socket.on(SocketEvents.FRIEND_REQUEST_ACCEPTED, onRequestAccepted);
     socket.on(SocketEvents.FRIENDS_CHANGED, refresh);
-
-    // The server rejects an expired or invalid token on connect.
-    socket.on(SocketEvents.EXCEPTION, (error) => {
-      if (error.statusCode === 401) {
-        latest.current.logout();
-        latest.current.navigate("/auth");
-      }
-    });
-
     // Events missed while disconnected never replay, so catch up on reconnect.
     socket.io.on("reconnect", refresh);
 
     return () => {
+      socket.off(SocketEvents.FRIEND_REQUEST_RECEIVED, onRequestReceived);
+      socket.off(SocketEvents.FRIEND_REQUEST_ACCEPTED, onRequestAccepted);
+      socket.off(SocketEvents.FRIENDS_CHANGED, refresh);
       socket.io.off("reconnect", refresh);
-      socket.disconnect();
     };
-  }, [token]);
+  }, [socket]);
 }
