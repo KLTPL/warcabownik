@@ -5,11 +5,16 @@ export enum SocketEvents {
   SEND_PLAYER_MOVE = "SEND_PLAYER_MOVE",
   GAME_STATE_UPDATE = "GAME_STATE_UPDATE",
   MOVE_ERROR = "MOVE_ERROR",
+  /** `/game` namespace: a PvP player connected or left the game. */
+  PLAYER_PRESENCE = "PLAYER_PRESENCE",
   // `/notifications` namespace: pushed to the user a friends change affects.
   FRIEND_REQUEST_RECEIVED = "FRIEND_REQUEST_RECEIVED",
   FRIEND_REQUEST_ACCEPTED = "FRIEND_REQUEST_ACCEPTED",
   /** Anything else that changed the user's friends, requests or blocks. */
   FRIENDS_CHANGED = "FRIENDS_CHANGED",
+  GAME_INVITE_RECEIVED = "GAME_INVITE_RECEIVED",
+  /** A game invite was accepted, declined or cancelled. */
+  GAME_INVITE_UPDATED = "GAME_INVITE_UPDATED",
   // Emitted by the gateway's exception filter; the name is fixed by NestJS.
   EXCEPTION = "exception",
 }
@@ -41,6 +46,16 @@ export interface GameState {
   turn: Side;
 }
 
+/**
+ * A PvP player's connection to their game. `forfeitAt` is set while they
+ * are away: the game ends then unless they come back.
+ */
+export interface PlayerPresencePayload {
+  userId: string;
+  online: boolean;
+  forfeitAt: string | null;
+}
+
 // Socket.io Acknowledgement Responses
 export type PlayerMoveResponse =
   | { status: SocketStatus.SUCCESS; game: GameState }
@@ -56,6 +71,7 @@ export interface WsExceptionPayload {
 export interface ServerToClientEvents {
   [SocketEvents.GAME_STATE_UPDATE]: (game: GameState) => void;
   [SocketEvents.MOVE_ERROR]: (error: { message: string }) => void;
+  [SocketEvents.PLAYER_PRESENCE]: (presence: PlayerPresencePayload) => void;
   [SocketEvents.EXCEPTION]: (error: WsExceptionPayload) => void;
 }
 
@@ -74,6 +90,25 @@ export interface FriendRequestAcceptedPayload {
   friend: FriendUser;
 }
 
+/** EXPIRED is never stored: a PENDING invite past its `expiresAt` is it. */
+export type GameInviteStatus =
+  "PENDING" | "ACCEPTED" | "DECLINED" | "CANCELLED" | "EXPIRED";
+
+export interface GameInviteReceivedPayload {
+  inviteId: string;
+  from: FriendUser;
+  expiresAt: string;
+}
+
+export interface GameInviteUpdatedPayload {
+  inviteId: string;
+  status: GameInviteStatus;
+  /** Set once the invite is accepted. */
+  gameId: string | null;
+  /** Who made the change, so a client can skip news of its own action. */
+  by: FriendUser;
+}
+
 export interface NotificationServerToClientEvents {
   [SocketEvents.FRIEND_REQUEST_RECEIVED]: (
     payload: FriendRequestReceivedPayload,
@@ -82,6 +117,12 @@ export interface NotificationServerToClientEvents {
     payload: FriendRequestAcceptedPayload,
   ) => void;
   [SocketEvents.FRIENDS_CHANGED]: () => void;
+  [SocketEvents.GAME_INVITE_RECEIVED]: (
+    payload: GameInviteReceivedPayload,
+  ) => void;
+  [SocketEvents.GAME_INVITE_UPDATED]: (
+    payload: GameInviteUpdatedPayload,
+  ) => void;
   [SocketEvents.EXCEPTION]: (error: WsExceptionPayload) => void;
 }
 

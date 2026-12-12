@@ -18,9 +18,12 @@ export enum SocketEvents {
   SEND_PLAYER_MOVE = "SEND_PLAYER_MOVE",
   GAME_STATE_UPDATE = "GAME_STATE_UPDATE",
   MOVE_ERROR = "MOVE_ERROR",
+  PLAYER_PRESENCE = "PLAYER_PRESENCE",
   FRIEND_REQUEST_RECEIVED = "FRIEND_REQUEST_RECEIVED",
   FRIEND_REQUEST_ACCEPTED = "FRIEND_REQUEST_ACCEPTED",
   FRIENDS_CHANGED = "FRIENDS_CHANGED",
+  GAME_INVITE_RECEIVED = "GAME_INVITE_RECEIVED",
+  GAME_INVITE_UPDATED = "GAME_INVITE_UPDATED",
   EXCEPTION = "exception",
 }
 
@@ -36,6 +39,28 @@ export interface FriendRequestReceivedPayload {
 
 export interface FriendRequestAcceptedPayload {
   friend: FriendUser;
+}
+
+export type GameInviteStatus =
+  "PENDING" | "ACCEPTED" | "DECLINED" | "CANCELLED" | "EXPIRED";
+
+export interface GameInviteReceivedPayload {
+  inviteId: string;
+  from: FriendUser;
+  expiresAt: string;
+}
+
+export interface GameInviteUpdatedPayload {
+  inviteId: string;
+  status: GameInviteStatus;
+  gameId: string | null;
+  by: FriendUser;
+}
+
+export interface PlayerPresencePayload {
+  userId: string;
+  online: boolean;
+  forfeitAt: string | null;
 }
 
 export type NotificationServerToClientEvents = Record<
