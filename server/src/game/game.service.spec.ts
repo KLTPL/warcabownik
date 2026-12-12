@@ -132,7 +132,7 @@ describe("GameService.checkAndTriggerAi", () => {
     expect(processAiTurnsSpy).toHaveBeenCalled();
   });
 
-  it("never triggers the AI in a human-vs-human game", async () => {
+  it("never triggers the AI in a human-vs-human game on tab open", async () => {
     prisma.game.findUnique.mockResolvedValue(
       buildGame({
         whitePlayerId: "human-1",
@@ -145,5 +145,61 @@ describe("GameService.checkAndTriggerAi", () => {
     await service.checkAndTriggerAi("game-1");
 
     expect(processAiTurnsSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe("GameService.playTurn", () => {
+  let service: GameService;
+  let processAiTurnsSpy: jest.SpyInstance;
+
+  const gameAfterMove = (blackPlayerId: string | null) => ({
+    id: "game-1",
+    boardStateJson: "[]",
+    status: GameStatus.IN_PROGRESS,
+    winnerId: null,
+    whitePlayerId: "human-1",
+    blackPlayerId,
+  });
+
+  beforeEach(() => {
+    service = new GameService(
+      {} as PrismaService,
+      new AiService(),
+      new GameValidatorService(),
+    );
+    processAiTurnsSpy = jest
+      .spyOn(
+        service as unknown as { processAiTurns: () => Promise<unknown> },
+        "processAiTurns",
+      )
+      .mockResolvedValue({});
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  const playWith = async (blackPlayerId: string | null) => {
+    const game = gameAfterMove(blackPlayerId);
+    jest
+      .spyOn(service, "applyMove")
+      .mockResolvedValue({ game, canContinueCapture: false });
+    return service.playTurn("game-1", "human-1", {
+      fromPosition: "b3",
+      toPosition: "c4",
+    });
+  };
+
+  it("lets the AI answer a move in a game against the AI", async () => {
+    await playWith(null);
+
+    expect(processAiTurnsSpy).toHaveBeenCalled();
+  });
+
+  it("never moves for the opponent in a human-vs-human game", async () => {
+    const result = await playWith("human-2");
+
+    expect(processAiTurnsSpy).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ blackPlayerId: "human-2" });
   });
 });

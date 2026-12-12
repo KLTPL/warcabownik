@@ -70,7 +70,11 @@ export class GameService {
 
     const playerResult = await this.applyMove(gameId, userId, move);
 
+    const { whitePlayerId, blackPlayerId } = playerResult.game;
+    const opponentIsHuman = !!whitePlayerId && !!blackPlayerId;
+
     if (
+      opponentIsHuman ||
       playerResult.canContinueCapture ||
       playerResult.game.status === "FINISHED"
     ) {
