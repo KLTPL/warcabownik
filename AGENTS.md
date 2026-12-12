@@ -57,12 +57,14 @@ Run per-workspace with `pnpm --filter @warcabownik/<name> run <script>`, or `cd`
 ## Architecture
 
 ### Shared types (`packages/shared/src/index.ts`)
-The single source of truth for cross-service contracts: `SocketEvents` enum, `ClientToServerEvents`/`ServerToClientEvents` interfaces, and game DTOs (`GameState`, `MovePayload`, `PlayerMoveResponse`). Both `server` and `frontend` import from `@warcabownik/shared` (built to `dist/`) instead of redefining these types — when changing socket contracts or shared game types, edit here first, then rebuild (`pnpm --filter @warcabownik/shared run build`) before the change is visible elsewhere.
+The single source of truth for cross-service contracts: `SocketEvents` enum, `ClientToServerEvents`/`ServerToClientEvents` interfaces, and game DTOs (`GameState`, `MovePayload`, `PlayerMoveResponse`). Both `server` and `frontend` import from `@warcabownik/shared` (built to `dist/`) instead of redefining these types — when changing socket contracts or shared game types, edit here first, then rebuild (`pnpm --filter @warcabownik/shared run build`) before the change is visible elsewhere. Server jest tests load `server/test/shared-test-shim.ts` instead of the package (it is ESM), so mirror new runtime values (`SocketEvents`, `Side`) and changed types there too.
 
 ### Backend (`server/src`)
 - `game/` — core checkers domain logic: `game.service.ts` (game state/persistence), `game-validator.service.ts` (move legality rules), `board.utils.ts` (board array helpers), `game.constants.ts`. This is where checkers rules live, independent of transport.
 - `gateway/game/game.gateway.ts` — Socket.io gateway; listens for `ClientToServerEvents` (e.g. `JOIN_GAME`, `SEND_PLAYER_MOVE`), delegates to `game/` services, and emits `ServerToClientEvents` (`GAME_STATE_UPDATE`, `MOVE_ERROR`). Real-time moves flow through here, not through `game.controller.ts` (which exposes REST endpoints like game history).
 - `ai/ai.service.ts` — HTTP client to the Python AI microservice; called by the game logic when the opponent is a bot.
+- `game-invites/` — PvP invites, to a friend (pushed over the `/notifications` namespace of `friends/friends.gateway.ts`) or as a link anyone signed in can accept; accepting creates the game via `game/pvp-game.service.ts`. A game with both player ids set is PvP: no AI turns.
+- `gateway/game/game-presence.ts` — in-memory PvP presence: a player away longer than `ABSENCE_GRACE_MS` forfeits (game `ABANDONED`). Countdowns are re-armed for every PvP game in progress on boot.
 - `auth/` — JWT auth plus Google/GitHub OAuth strategies (Passport), guards for both REST (`jwt-auth.guard.ts`) and WS (`ws-jwt-auth.guard.ts`) contexts.
 - `prisma/` — `PrismaService` wraps the generated client (output to `server/generated/prisma`, not the default location — import from there, not `@prisma/client`).
 - Board state is persisted as a JSON string (`boardStateJson`) on the `Game` model, not as normalized cell rows.
@@ -71,6 +73,7 @@ The single source of truth for cross-service contracts: `SocketEvents` enum, `Cl
 - `api/` is **generated** by Orval from the backend's OpenAPI schema (`pnpm api:generate`) — don't hand-edit `api/models/` or `api/endpoints/`.
 - `lib/` holds the typed Socket.io client setup consuming `@warcabownik/shared` event types.
 - `context/AuthContext.tsx` — global auth state; `hooks/useGame.ts` — game/socket state hook consumed by `pages/Game.tsx`.
+- `hooks/useNotificationSocket.ts` owns the single `/notifications` socket; `useFriendNotifications` and `useGameInviteNotifications` subscribe to it. `pages/PlayInvite.tsx` (`/play/:inviteId`) is both the sender's lobby and a link's landing page.
 - UI primitives in `components/ui/` follow shadcn conventions.
 
 ### AI microservice (`ai/`)
