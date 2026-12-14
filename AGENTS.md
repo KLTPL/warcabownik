@@ -64,6 +64,7 @@ The single source of truth for cross-service contracts: `SocketEvents` enum, `Cl
 - `gateway/game/game.gateway.ts` — Socket.io gateway; listens for `ClientToServerEvents` (e.g. `JOIN_GAME`, `SEND_PLAYER_MOVE`), delegates to `game/` services, and emits `ServerToClientEvents` (`GAME_STATE_UPDATE`, `MOVE_ERROR`). Real-time moves flow through here, not through `game.controller.ts` (which exposes REST endpoints like game history).
 - `ai/ai.service.ts` — HTTP client to the Python AI microservice; called by the game logic when the opponent is a bot.
 - `game-invites/` — PvP invites, to a friend (pushed over the `/notifications` namespace of `friends/friends.gateway.ts`) or as a link anyone signed in can accept; accepting creates the game via `game/pvp-game.service.ts`. A game with both player ids set is PvP: no AI turns.
+- `matchmaking/` — "Find a match" over the `/matchmaking` namespace: an in-memory FIFO queue (`matchmaking-queue.ts`, a user is queued while any tab searches) and `matchmaking.service.ts`, which pairs the longest-waiting player with no block between them via `PvpGameService.createMatchGame`. Queue changes run one at a time behind a promise-chain lock; a restart empties the queue and searching clients re-join on reconnect.
 - `gateway/game/game-presence.ts` — in-memory PvP presence: a player away longer than `ABSENCE_GRACE_MS` forfeits (game `ABANDONED`). Countdowns are re-armed for every PvP game in progress on boot.
 - `auth/` — JWT auth plus Google/GitHub OAuth strategies (Passport), guards for both REST (`jwt-auth.guard.ts`) and WS (`ws-jwt-auth.guard.ts`) contexts.
 - `prisma/` — `PrismaService` wraps the generated client (output to `server/generated/prisma`, not the default location — import from there, not `@prisma/client`).
@@ -73,7 +74,7 @@ The single source of truth for cross-service contracts: `SocketEvents` enum, `Cl
 - `api/` is **generated** by Orval from the backend's OpenAPI schema (`pnpm api:generate`) — don't hand-edit `api/models/` or `api/endpoints/`.
 - `lib/` holds the typed Socket.io client setup consuming `@warcabownik/shared` event types.
 - `context/AuthContext.tsx` — global auth state; `hooks/useGame.ts` — game/socket state hook consumed by `pages/Game.tsx`.
-- `hooks/useNotificationSocket.ts` owns the single `/notifications` socket; `useFriendNotifications` and `useGameInviteNotifications` subscribe to it. `pages/PlayInvite.tsx` (`/play/:inviteId`) is both the sender's lobby and a link's landing page.
+- `hooks/useNotificationSocket.ts` owns the single `/notifications` socket; `useFriendNotifications` and `useGameInviteNotifications` subscribe to it. `pages/PlayInvite.tsx` (`/play/:inviteId`) is both the sender's lobby and a link's landing page. `pages/FindMatch.tsx` (`/play/match`) is the matchmaking lobby; `hooks/useMatchmaking.ts` owns its `/matchmaking` socket, open only while the page is.
 - UI primitives in `components/ui/` follow shadcn conventions.
 
 ### AI microservice (`ai/`)

@@ -1,7 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Link2, Loader2, Swords, X } from "lucide-react";
+import { Check, Link2, Loader2, Search, Swords, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import {
   Card,
   CardContent,
@@ -133,6 +134,14 @@ export function MultiplayerCard() {
         </section>
 
         <ErrorAlert code={actions.error} />
+
+        <Link
+          to="/play/match"
+          className={buttonVariants({ className: "w-full" })}
+        >
+          <Search />
+          {t("matchmaking.findMatch")}
+        </Link>
 
         <InviteToGameDialog
           trigger={(open) => (
