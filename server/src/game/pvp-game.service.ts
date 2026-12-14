@@ -40,6 +40,14 @@ export class PvpGameService {
     };
   }
 
+  /** Starts a game between two matched players, sides by coin flip. */
+  async createMatchGame(aId: string, bId: string): Promise<GameState> {
+    const { id } = await this.prisma.game.create({
+      data: this.pvpGameData(aId, bId, InviteSide.RANDOM),
+    });
+    return this.games.getGameById(id);
+  }
+
   /**
    * Ends a game a player left. The one still there wins, unless no move
    * was made: then nothing was played and nobody wins. Returns null if the

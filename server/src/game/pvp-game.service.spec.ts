@@ -7,7 +7,7 @@ import { PvpGameService } from "./pvp-game.service";
 
 let prisma: {
   move: { count: jest.Mock };
-  game: { updateMany: jest.Mock };
+  game: { updateMany: jest.Mock; create: jest.Mock };
 };
 let games: GameService;
 let pvp: PvpGameService;
@@ -15,7 +15,10 @@ let pvp: PvpGameService;
 beforeEach(() => {
   prisma = {
     move: { count: jest.fn() },
-    game: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
+    game: {
+      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+      create: jest.fn().mockResolvedValue({ id: "game-1" }),
+    },
   };
   games = new GameService(
     prisma as unknown as PrismaService,
@@ -104,5 +107,33 @@ describe("PvpGameService.abandonGame", () => {
         where: { id: "game-1", status: GameStatus.IN_PROGRESS },
       }),
     );
+  });
+});
+
+describe("PvpGameService.createMatchGame", () => {
+  it("seats both players on the initial board and returns the game", async () => {
+    const getGameById = jest
+      .spyOn(games, "getGameById")
+      .mockResolvedValue({} as never);
+
+    await pvp.createMatchGame("alice", "bob");
+
+    const { data } = (
+      prisma.game.create.mock.calls[0] as [
+        {
+          data: {
+            whitePlayerId: string;
+            blackPlayerId: string;
+            boardStateJson: string;
+          };
+        },
+      ]
+    )[0];
+    expect([data.whitePlayerId, data.blackPlayerId].sort()).toEqual([
+      "alice",
+      "bob",
+    ]);
+    expect(JSON.parse(data.boardStateJson)).toEqual(games.getInitialBoard());
+    expect(getGameById).toHaveBeenCalledWith("game-1");
   });
 });
