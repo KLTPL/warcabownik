@@ -51,8 +51,8 @@
     "newGameTitle": "Nowa partia",
     "newGameBody": "Zagraj z SI. Wybierz kolor pionów i zacznij.",
     "createError": "Nie udało się utworzyć partii. Spróbuj ponownie.",
-    "multiplayerTitle": "Zagraj ze znajomym",
-    "multiplayerBody": "Zaproś znajomego albo udostępnij link komukolwiek."
+    "multiplayerTitle": "Graj z ludźmi",
+    "multiplayerBody": "Znajdź przeciwnika, zaproś znajomego albo udostępnij link."
   },
   "auth": {
     "welcomeBack": "Witaj ponownie",
@@ -296,6 +296,13 @@
     "toastAcceptedTitle": "Zaproszenie przyjęte",
     "toastAcceptedBody": "{{username}} czeka na Ciebie w grze.",
     "play": "Graj"
+  },
+  "matchmaking": {
+    "findMatch": "Znajdź przeciwnika",
+    "pageTitle": "Szukanie przeciwnika",
+    "searching": "Szukamy przeciwnika…",
+    "elapsed": "Szukasz od {{time}}",
+    "cancel": "Przerwij szukanie"
   },
   "errors": {
     "InvalidCredentials": "Nieprawidłowy e-mail lub hasło",

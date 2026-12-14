@@ -15,6 +15,7 @@ import { Security } from "./pages/Security";
 import { Friends } from "./pages/Friends";
 import { AddFriend } from "./pages/AddFriend";
 import { PlayInvite } from "./pages/PlayInvite";
+import { FindMatch } from "./pages/FindMatch";
 
 export default function App() {
   return (
@@ -34,6 +35,7 @@ export default function App() {
                   <Route path="history" element={<GameHistory />} />
                   <Route path="friends" element={<Friends />} />
                   <Route path="friends/add/:username" element={<AddFriend />} />
+                  <Route path="play/match" element={<FindMatch />} />
                   <Route path="play/:inviteId" element={<PlayInvite />} />
                 </Route>
               </Routes>

@@ -49,8 +49,8 @@
     "newGameTitle": "New game",
     "newGameBody": "Play the AI. Pick your colour and start.",
     "createError": "The game could not be created. Try again.",
-    "multiplayerTitle": "Play a friend",
-    "multiplayerBody": "Invite a friend, or share a link with anyone."
+    "multiplayerTitle": "Play people",
+    "multiplayerBody": "Find a match with anyone, invite a friend, or share a link."
   },
   "auth": {
     "welcomeBack": "Welcome back",
@@ -288,6 +288,13 @@
     "toastAcceptedTitle": "Invite accepted",
     "toastAcceptedBody": "{{username}} is waiting for you in the game.",
     "play": "Play"
+  },
+  "matchmaking": {
+    "findMatch": "Find a match",
+    "pageTitle": "Find a match",
+    "searching": "Looking for an opponent…",
+    "elapsed": "Searching for {{time}}",
+    "cancel": "Cancel search"
   },
   "errors": {
     "InvalidCredentials": "Wrong email or password",
