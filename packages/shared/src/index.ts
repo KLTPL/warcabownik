@@ -15,6 +15,10 @@ export enum SocketEvents {
   GAME_INVITE_RECEIVED = "GAME_INVITE_RECEIVED",
   /** A game invite was accepted, declined or cancelled. */
   GAME_INVITE_UPDATED = "GAME_INVITE_UPDATED",
+  // `/matchmaking` namespace: searching for a random opponent.
+  JOIN_QUEUE = "JOIN_QUEUE",
+  LEAVE_QUEUE = "LEAVE_QUEUE",
+  MATCH_FOUND = "MATCH_FOUND",
   // Emitted by the gateway's exception filter; the name is fixed by NestJS.
   EXCEPTION = "exception",
 }
@@ -136,4 +140,23 @@ export interface ClientToServerEvents {
     payload: { gameId: string; move: MovePayload },
     callback: (response: PlayerMoveResponse) => void,
   ) => void;
+}
+
+// Matchmaking (`/matchmaking` namespace)
+export interface MatchFoundPayload {
+  gameId: string;
+  opponent: FriendUser;
+  /** The side the receiving player plays. */
+  side: Side;
+}
+
+export interface MatchmakingClientToServerEvents {
+  [SocketEvents.JOIN_QUEUE]: () => void;
+  /** Acked once out of the queue; a MATCH_FOUND sent before the ack wins. */
+  [SocketEvents.LEAVE_QUEUE]: (ack: () => void) => void;
+}
+
+export interface MatchmakingServerToClientEvents {
+  [SocketEvents.MATCH_FOUND]: (payload: MatchFoundPayload) => void;
+  [SocketEvents.EXCEPTION]: (error: WsExceptionPayload) => void;
 }

@@ -24,6 +24,9 @@ export enum SocketEvents {
   FRIENDS_CHANGED = "FRIENDS_CHANGED",
   GAME_INVITE_RECEIVED = "GAME_INVITE_RECEIVED",
   GAME_INVITE_UPDATED = "GAME_INVITE_UPDATED",
+  JOIN_QUEUE = "JOIN_QUEUE",
+  LEAVE_QUEUE = "LEAVE_QUEUE",
+  MATCH_FOUND = "MATCH_FOUND",
   EXCEPTION = "exception",
 }
 
@@ -86,3 +89,19 @@ export interface MovePayload {
   fromPosition: string;
   toPosition: string;
 }
+
+export interface MatchFoundPayload {
+  gameId: string;
+  opponent: FriendUser;
+  side: Side;
+}
+
+export type MatchmakingClientToServerEvents = Record<
+  string,
+  (...args: never[]) => void
+>;
+
+export type MatchmakingServerToClientEvents = Record<
+  string,
+  (...args: never[]) => void
+>;
