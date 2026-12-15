@@ -5,9 +5,9 @@
 // that value-imports from it (not just types) compiles to a native ESM
 // `require()`/`import` that ts-jest's CommonJS test runtime can't load. Since
 // the only runtime (non type-only) exports backend code needs from the
-// shared package are the `Side` and `SocketEvents` enums, this shim
-// re-declares just those here, under a package boundary jest can execute as
-// CommonJS. Keep their values identical to packages/shared/src/index.ts.
+// shared package are the `Side` and `SocketEvents` enums and
+// `MATCHMAKING_TIME_CONTROL`, this shim re-declares just those here, under a
+// package boundary jest can execute as CommonJS. Keep their values identical to packages/shared/src/index.ts.
 export enum Side {
   WHITE = "WHITE",
   BLACK = "BLACK",
@@ -71,6 +71,21 @@ export type NotificationServerToClientEvents = Record<
   (...args: never[]) => void
 >;
 
+export interface TimeControl {
+  initialMs: number;
+  incrementMs: number;
+}
+
+export const MATCHMAKING_TIME_CONTROL: TimeControl = {
+  initialMs: 5 * 60_000,
+  incrementMs: 3_000,
+};
+
+export interface GameClock extends TimeControl {
+  whiteMs: number;
+  blackMs: number;
+}
+
 export type GameStatus = "IN_PROGRESS" | "FINISHED" | "DRAW" | "ABANDONED";
 
 export interface GameState {
@@ -83,6 +98,7 @@ export interface GameState {
   turn: Side;
   whiteUsername: string | null;
   blackUsername: string | null;
+  clock: GameClock | null;
 }
 
 export interface MovePayload {

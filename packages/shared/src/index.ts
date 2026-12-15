@@ -39,6 +39,28 @@ export interface MovePayload {
   toPosition: string;
 }
 
+/** A Fischer clock: time per player, plus `incrementMs` once their turn passes. */
+export interface TimeControl {
+  initialMs: number;
+  incrementMs: number;
+}
+
+/** The clock every matchmaking game is played with. */
+export const MATCHMAKING_TIME_CONTROL: TimeControl = {
+  initialMs: 5 * 60_000,
+  incrementMs: 3_000,
+};
+
+/**
+ * Time left per side as of when the server built the state. The side in
+ * `turn` keeps running while the game is in progress, so clients count down
+ * from when the state arrived. 0 means that side lost on time.
+ */
+export interface GameClock extends TimeControl {
+  whiteMs: number;
+  blackMs: number;
+}
+
 export interface GameState {
   id: string;
   whitePlayerId: string | null;
@@ -51,6 +73,8 @@ export interface GameState {
   /** Null for the AI's side. */
   whiteUsername: string | null;
   blackUsername: string | null;
+  /** Null for an untimed game. */
+  clock: GameClock | null;
 }
 
 /**
