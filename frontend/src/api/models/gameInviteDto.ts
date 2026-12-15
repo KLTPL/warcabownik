@@ -8,6 +8,7 @@
 import type { GameInviteStatus } from './gameInviteStatus';
 import type { InviteSide } from './inviteSide';
 import type { PublicUserDto } from './publicUserDto';
+import type { TimeControlDto } from './timeControlDto';
 
 export interface GameInviteDto {
   id: string;
@@ -19,6 +20,11 @@ export interface GameInviteDto {
   recipient: PublicUserDto | null;
   /** Side the sender plays; RANDOM is decided on accept */
   senderSide: InviteSide;
+  /**
+     * The game's clock; null for an untimed game
+     * @nullable
+     */
+  timeControl: TimeControlDto | null;
   status: GameInviteStatus;
   /**
      * The game created on accept

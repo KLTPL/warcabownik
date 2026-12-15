@@ -49,6 +49,7 @@ export * from './relationStatus';
 export * from './secondFactorCodeDto';
 export * from './securityStatusDto';
 export * from './sendFriendRequestDto';
+export * from './timeControlDto';
 export * from './totpCodeDto';
 export * from './totpSetupResponseDto';
 export * from './userEntity';

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Board } from "@/components/Board";
 import { OpponentAwayBanner } from "@/components/game/OpponentAwayBanner";
+import { PlayerClock } from "@/components/game/PlayerClock";
 import { useGame, type Board as BoardState } from "@/hooks/useGame";
 import { useErrorMessage } from "@/i18n/errorKeys";
 
@@ -32,6 +33,8 @@ interface PlayerStripProps {
   captured: number;
   /** Shown on the right when it is this player's moment: "Your move", "Thinking…". */
   state?: ReactNode;
+  /** The player's clock, in a timed game. */
+  clock?: ReactNode;
 }
 
 function Disc({ white, small = false }: { white: boolean; small?: boolean }) {
@@ -48,7 +51,7 @@ function Disc({ white, small = false }: { white: boolean; small?: boolean }) {
 }
 
 /** One line per player: colour, name, the pieces they have taken, and whose moment it is. */
-function PlayerStrip({ name, white, captured, state }: PlayerStripProps) {
+function PlayerStrip({ name, white, captured, state, clock }: PlayerStripProps) {
   const { t } = useTranslation();
   return (
     <div className="flex min-h-10 w-full items-center gap-3 px-1">
@@ -67,6 +70,7 @@ function PlayerStrip({ name, white, captured, state }: PlayerStripProps) {
       </span>
 
       <span className="ml-auto text-sm font-medium">{state}</span>
+      {clock}
     </div>
   );
 }
@@ -90,6 +94,9 @@ export function Game() {
     isPvp,
     opponentName,
     isMyTurn,
+    turn,
+    clock,
+    clockReceivedAt,
     opponentAwayUntil,
     handleSquareClick,
   } = useGame(id);
@@ -110,6 +117,23 @@ export function Game() {
   const connected = status.kind === "connected";
   const myTurn = !over && connected && isMyTurn && !isAiThinking;
   const opponentAway = isPvp && !over && opponentAwayUntil !== null;
+
+  // A side's clock at 0 means they lost on time: the server refuses moves at 0.
+  const myClockMs = clock && (iAmWhite ? clock.whiteMs : clock.blackMs);
+  const opponentClockMs = clock && (iAmWhite ? clock.blackMs : clock.whiteMs);
+  const wonOnTime = isWinner && opponentClockMs === 0;
+  const lostOnTime = isLoser && myClockMs === 0;
+  const clockFor = (white: boolean) => {
+    if (!clock) return undefined;
+    const side = white ? Side.WHITE : Side.BLACK;
+    return (
+      <PlayerClock
+        ms={white ? clock.whiteMs : clock.blackMs}
+        receivedAt={clockReceivedAt}
+        running={!over && turn === side}
+      />
+    );
+  };
 
   const opponentState = over ? null : isPvp ? (
     !isMyTurn && connected ? (
@@ -136,15 +160,19 @@ export function Game() {
       : isLoser
         ? t("game.youLeft")
         : t("game.abandonedNoWinner")
-    : isWinner
-      ? isPvp
-        ? t("game.resultWinPlayer")
-        : t("game.resultWin")
-      : winner
-        ? isPvp
-          ? t("game.resultLossPlayer")
-          : t("game.resultLoss")
-        : t("game.resultDraw");
+    : wonOnTime
+      ? t("game.timeoutWin")
+      : lostOnTime
+        ? t("game.timeoutLoss")
+        : isWinner
+          ? isPvp
+            ? t("game.resultWinPlayer")
+            : t("game.resultWin")
+          : winner
+            ? isPvp
+              ? t("game.resultLossPlayer")
+              : t("game.resultLoss")
+            : t("game.resultDraw");
 
   const statusMessage =
     moveErrorMessage ??
@@ -178,6 +206,7 @@ export function Game() {
         white={!iAmWhite}
         captured={opponentCaptures}
         state={opponentState}
+        clock={clockFor(!iAmWhite)}
       />
 
       {/* Height-bound too, so the board, both strips and the status line fit one screen. */}
@@ -195,6 +224,7 @@ export function Game() {
         white={iAmWhite}
         captured={myCaptures}
         state={myTurn ? <span className="text-primary">{t("game.yourTurn")}</span> : null}
+        clock={clockFor(iAmWhite)}
       />
 
       {opponentAway && <OpponentAwayBanner until={opponentAwayUntil} />}

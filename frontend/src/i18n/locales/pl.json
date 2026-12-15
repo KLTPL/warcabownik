@@ -102,7 +102,10 @@
     "abandonedTitle": "Gra przerwana",
     "opponentLeft": "Przeciwnik opuścił grę.",
     "youLeft": "Byłeś nieobecny zbyt długo.",
-    "abandonedNoWinner": "Gracz wyszedł, zanim gra się rozstrzygnęła."
+    "abandonedNoWinner": "Gracz wyszedł, zanim gra się rozstrzygnęła.",
+    "timeLeft": "Pozostały czas: {{time}}",
+    "timeoutWin": "Przeciwnikowi skończył się czas.",
+    "timeoutLoss": "Skończył ci się czas."
   },
   "board": {
     "label": "Plansza do warcabów",
@@ -295,14 +298,18 @@
     "view": "Zobacz",
     "toastAcceptedTitle": "Zaproszenie przyjęte",
     "toastAcceptedBody": "{{username}} czeka na Ciebie w grze.",
-    "play": "Graj"
+    "play": "Graj",
+    "timeControl": "Zegar",
+    "untimed": "Bez zegara",
+    "timeControlFact": "Zegar: {{time}}"
   },
   "matchmaking": {
     "findMatch": "Znajdź przeciwnika",
     "pageTitle": "Szukanie przeciwnika",
     "searching": "Szukamy przeciwnika…",
     "elapsed": "Szukasz od {{time}}",
-    "cancel": "Przerwij szukanie"
+    "cancel": "Przerwij szukanie",
+    "timeControl": "Gramy {{time}}: po {{minutes}} min, plus {{seconds}} s za ruch."
   },
   "errors": {
     "InvalidCredentials": "Nieprawidłowy e-mail lub hasło",
@@ -347,6 +354,8 @@
     "GameInviteNotFound": "To zaproszenie nie istnieje",
     "GameInviteExpired": "To zaproszenie wygasło",
     "GameInviteNotPending": "To zaproszenie nie jest już aktualne",
-    "CannotAcceptOwnInvite": "Nie możesz przyjąć własnego zaproszenia"
+    "CannotAcceptOwnInvite": "Nie możesz przyjąć własnego zaproszenia",
+    "TimeExpired": "Twój czas się skończył",
+    "InvalidTimeControl": "Ten zegar jest niedostępny"
   }
 }

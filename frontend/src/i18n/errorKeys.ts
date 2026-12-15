@@ -31,6 +31,7 @@ const ERROR_CODES = [
   "GameNotFound",
   "GameAlreadyFinished",
   "NotYourTurn",
+  "TimeExpired",
   "FailedToFetchAiMove",
   "UserNotFound",
   "CannotFriendSelf",
@@ -46,6 +47,7 @@ const ERROR_CODES = [
   "GameInviteExpired",
   "GameInviteNotPending",
   "CannotAcceptOwnInvite",
+  "InvalidTimeControl",
   "authFailed",
   "unexpected",
 ] as const;

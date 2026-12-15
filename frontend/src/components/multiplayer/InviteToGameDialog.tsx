@@ -5,8 +5,10 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { SidePicker } from "@/components/SidePicker";
+import { TimeControlPicker } from "@/components/multiplayer/TimeControlPicker";
 import { useGameInviteActions } from "@/hooks/useGameInviteActions";
 import { gameInvitePath } from "@/lib/gameInviteLink";
+import type { TimeControl } from "@warcabownik/shared";
 import { InviteSide } from "../../api/models";
 import type { PublicUserDto } from "../../api/models";
 
@@ -33,6 +35,7 @@ export function InviteToGameDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [side, setSide] = useState<InviteSide>(InviteSide.RANDOM);
+  const [timeControl, setTimeControl] = useState<TimeControl | null>(null);
   const titleId = useId();
   const descriptionId = useId();
   const cancelFormId = useId();
@@ -40,6 +43,7 @@ export function InviteToGameDialog({
 
   const open = () => {
     setSide(InviteSide.RANDOM);
+    setTimeControl(null);
     setIsOpen(true);
   };
 
@@ -50,7 +54,7 @@ export function InviteToGameDialog({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const invite = await actions.create(side, friend?.id);
+    const invite = await actions.create(side, friend?.id, timeControl);
     if (!invite) return;
     dialogRef.current?.close();
     navigate(gameInvitePath(invite.id));
@@ -92,6 +96,15 @@ export function InviteToGameDialog({
               onChange={setSide}
               options={SIDES}
               label={t("invites.chooseSide")}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <p className="text-sm font-semibold">{t("invites.timeControl")}</p>
+            <TimeControlPicker
+              value={timeControl}
+              onChange={setTimeControl}
+              label={t("invites.timeControl")}
             />
           </div>
 

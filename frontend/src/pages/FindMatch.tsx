@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { Clock, Loader2, X } from "lucide-react";
+import { Clock, Loader2, Timer, X } from "lucide-react";
+import { MATCHMAKING_TIME_CONTROL } from "@warcabownik/shared";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ErrorAlert } from "@/components/ErrorAlert";
@@ -7,6 +8,7 @@ import { RedirectToAuth } from "@/components/RedirectToAuth";
 import { useAuth } from "@/context/auth-context";
 import { useMatchmaking } from "@/hooks/useMatchmaking";
 import { formatCountdown, useNow } from "@/hooks/useNow";
+import { formatTimeControl } from "@/lib/timeControl";
 
 /**
  * /play/match: waits in the matchmaking queue until paired with someone,
@@ -31,6 +33,14 @@ function MatchLobby() {
           {t("matchmaking.pageTitle")}
         </h1>
       </header>
+      <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <Timer className="size-4 shrink-0" />
+        {t("matchmaking.timeControl", {
+          time: formatTimeControl(MATCHMAKING_TIME_CONTROL),
+          minutes: MATCHMAKING_TIME_CONTROL.initialMs / 60_000,
+          seconds: MATCHMAKING_TIME_CONTROL.incrementMs / 1_000,
+        })}
+      </p>
       <section className="space-y-4 rounded-xl border bg-card p-6">
         {phase === "error" ? (
           <ErrorAlert code={error} />

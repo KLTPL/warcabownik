@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Clock, Copy, Loader2, Swords } from "lucide-react";
+import { Check, Clock, Copy, Loader2, Swords, Timer } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,6 +7,7 @@ import { UserAvatar } from "@/components/friends/UserListItem";
 import { viewerSideText } from "@/components/multiplayer/sideText";
 import { formatCountdown } from "@/hooks/useNow";
 import { gameInviteLink } from "@/lib/gameInviteLink";
+import { timeControlText } from "@/lib/timeControl";
 import type { GameInviteDto } from "../../api/models";
 
 interface PendingPanelProps {
@@ -35,6 +36,12 @@ function InviteFacts({
       <span className="flex items-center gap-1.5">
         <Swords className="size-4" />
         {viewerSideText(t, invite.senderSide, viewerIsSender)}
+      </span>
+      <span className="flex items-center gap-1.5 tabular-nums">
+        <Timer className="size-4" />
+        {t("invites.timeControlFact", {
+          time: timeControlText(t, invite.timeControl),
+        })}
       </span>
       <span className="flex items-center gap-1.5 tabular-nums">
         <Clock className="size-4" />
