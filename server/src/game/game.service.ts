@@ -5,6 +5,8 @@ import { GameValidatorService } from "./game-validator.service";
 import { GameStatus } from "../../generated/prisma/enums";
 import { Move } from "../../generated/prisma/client";
 import { parsePosition } from "./board.utils";
+import { clockAfterMove, StoredClock, toGameClock } from "./game-clock";
+import { isRecordNotFound } from "../prisma/prisma-errors";
 import {
   BOARD_SIZE,
   BOARD_MIN,
@@ -20,11 +22,12 @@ import {
 } from "./game.constants";
 import { GameState, MovePayload, Side } from "@warcabownik/shared";
 
-/** A game as stored: whose turn it is and who plays are derived. */
+/** A game as stored: whose turn it is, who plays and the clock are derived. */
 export type StoredGame = Omit<
   GameState,
-  "turn" | "whiteUsername" | "blackUsername"
->;
+  "turn" | "whiteUsername" | "blackUsername" | "clock"
+> &
+  StoredClock;
 
 export interface GameWithMoves extends StoredGame {
   moves: Move[];
@@ -56,6 +59,7 @@ function toGameState(
     turn: isWhiteTurn ? Side.WHITE : Side.BLACK,
     whiteUsername: game.whitePlayer?.username ?? null,
     blackUsername: game.blackPlayer?.username ?? null,
+    clock: toGameClock(game, isWhiteTurn, new Date()),
   };
 }
 
@@ -170,6 +174,7 @@ export class GameService {
     const isWhiteTurn = this.determineIsWhiteTurn(game, boardState);
 
     this.verifyPlayerTurn(game, playerId, isWhiteTurn);
+    const now = new Date();
 
     this.logger.debug(
       `Validating move: ${move.fromPosition} -> ${move.toPosition} | isWhiteTurn: ${isWhiteTurn}`,
@@ -196,24 +201,36 @@ export class GameService {
       isWhiteTurn,
       game,
     );
+    const clock = clockAfterMove(game, isWhiteTurn, !canContinueCapture, now);
 
-    const updatedGame = await this.prisma.game.update({
-      where: { id: gameId },
-      data: {
-        boardStateJson: JSON.stringify(newBoard),
-        status,
-        winnerId,
-        moves: {
-          create: {
-            turnNumber: currentTurnNumber,
-            fromPosition: move.fromPosition,
-            toPosition: move.toPosition,
-            playerId: playerId ?? undefined,
+    let updatedGame;
+    try {
+      // Conditional, so a move can't reopen a game that ran out of time or
+      // was abandoned since it was read.
+      updatedGame = await this.prisma.game.update({
+        where: { id: gameId, status: GameStatus.IN_PROGRESS },
+        data: {
+          boardStateJson: JSON.stringify(newBoard),
+          status,
+          winnerId,
+          ...clock,
+          moves: {
+            create: {
+              turnNumber: currentTurnNumber,
+              fromPosition: move.fromPosition,
+              toPosition: move.toPosition,
+              playerId: playerId ?? undefined,
+            },
           },
         },
-      },
-      include: WITH_PLAYER_NAMES,
-    });
+        include: WITH_PLAYER_NAMES,
+      });
+    } catch (error) {
+      if (isRecordNotFound(error)) {
+        throw new BadRequestException("GameAlreadyFinished");
+      }
+      throw error;
+    }
 
     return {
       game: toGameState(updatedGame, nextTurnIsWhite),

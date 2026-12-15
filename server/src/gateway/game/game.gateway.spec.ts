@@ -7,6 +7,7 @@ import type { GameService } from "src/game/game.service";
 import type { PvpGameService } from "src/game/pvp-game.service";
 import { GameGateway } from "./game.gateway";
 import { GamePresence } from "./game-presence";
+import { GameClockWatcher } from "./game-clock-watcher";
 
 const SECRET = "test-secret";
 
@@ -18,12 +19,28 @@ const pvpGame = {
   status: "IN_PROGRESS" as const,
   winnerId: null,
   turn: Side.WHITE,
+  clock: null as null | {
+    initialMs: number;
+    incrementMs: number;
+    whiteMs: number;
+    blackMs: number;
+  },
 };
+
+const timedGame = (whiteMs: number, blackMs: number, turn = Side.WHITE) => ({
+  ...pvpGame,
+  turn,
+  clock: { initialMs: 60_000, incrementMs: 0, whiteMs, blackMs },
+});
 
 let gateway: GameGateway;
 let jwt: JwtService;
-let games: { getGameById: jest.Mock };
-let pvp: { abandonGame: jest.Mock; findActivePvpGames: jest.Mock };
+let games: { getGameById: jest.Mock; playTurn: jest.Mock };
+let pvp: {
+  abandonGame: jest.Mock;
+  findActivePvpGames: jest.Mock;
+  flagGame: jest.Mock;
+};
 let roomEmit: jest.Mock;
 
 const socketOf = (userId: string | null, id = `${userId}-tab`) => ({
@@ -57,10 +74,16 @@ beforeEach(() => {
   jest.useFakeTimers();
   process.env.JWT_SECRET = SECRET;
   jwt = new JwtService();
-  games = { getGameById: jest.fn().mockResolvedValue(pvpGame) };
+  games = {
+    getGameById: jest.fn().mockResolvedValue(pvpGame),
+    playTurn: jest.fn(),
+  };
   pvp = {
     abandonGame: jest.fn().mockResolvedValue({ ...pvpGame }),
     findActivePvpGames: jest.fn().mockResolvedValue([]),
+    flagGame: jest
+      .fn()
+      .mockResolvedValue({ ...pvpGame, status: "FINISHED", winnerId: "bob" }),
   };
   gateway = new GameGateway(
     games as unknown as GameService,
@@ -68,6 +91,10 @@ beforeEach(() => {
     pvp as unknown as PvpGameService,
     new GamePresence(),
     jwt,
+    new GameClockWatcher(
+      games as unknown as GameService,
+      pvp as unknown as PvpGameService,
+    ),
   );
   roomEmit = jest.fn();
   gateway.server = {
@@ -126,7 +153,9 @@ describe("GameGateway presence", () => {
   });
 
   it("re-arms countdowns for games in progress after a restart", async () => {
-    pvp.findActivePvpGames.mockResolvedValue([pvpGame]);
+    pvp.findActivePvpGames.mockResolvedValue([
+      { ...pvpGame, clockInitialMs: null },
+    ]);
 
     await gateway.afterInit();
     await open(socketOf("alice"));
@@ -134,5 +163,78 @@ describe("GameGateway presence", () => {
 
     expect(pvp.abandonGame).toHaveBeenCalledTimes(1);
     expect(pvp.abandonGame).toHaveBeenCalledWith("g1", "alice");
+  });
+});
+
+describe("GameGateway clocks", () => {
+  const stateUpdates = () =>
+    (roomEmit.mock.calls as [SocketEvents, unknown][]).filter(
+      ([event]) => event === SocketEvents.GAME_STATE_UPDATE,
+    );
+
+  it("ends the game for the side whose time runs out", async () => {
+    games.getGameById.mockResolvedValue(timedGame(10_000, 60_000));
+    await open(socketOf("alice"));
+    await open(socketOf("bob"));
+
+    await jest.advanceTimersByTimeAsync(9_999);
+    expect(pvp.flagGame).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(1);
+
+    expect(pvp.flagGame).toHaveBeenCalledTimes(1);
+    expect(stateUpdates()).toEqual([
+      [
+        SocketEvents.GAME_STATE_UPDATE,
+        expect.objectContaining({ winnerId: "bob" }),
+      ],
+    ]);
+    // The game is over, so leaving it no longer forfeits anything.
+    await jest.advanceTimersByTimeAsync(ABSENCE_GRACE_MS * 2);
+    expect(pvp.abandonGame).not.toHaveBeenCalled();
+  });
+
+  it("moves the timer to the other side after a move", async () => {
+    games.getGameById.mockResolvedValue(timedGame(10_000, 60_000));
+    games.playTurn.mockResolvedValue(timedGame(12_000, 5_000, Side.BLACK));
+    const aliceTab = socketOf("alice");
+    await open(aliceTab);
+    await open(socketOf("bob"));
+
+    await gateway.handlePlayerMove(
+      { gameId: "g1", move: { fromPosition: "b3", toPosition: "c4" } },
+      { ...aliceTab, user: { sub: "alice" } } as never,
+    );
+    await jest.advanceTimersByTimeAsync(5_000);
+
+    expect(pvp.flagGame).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops the clock of a game abandoned first", async () => {
+    games.getGameById.mockResolvedValue(
+      timedGame(ABSENCE_GRACE_MS * 2, 60_000),
+    );
+    await open(socketOf("alice"));
+
+    await jest.advanceTimersByTimeAsync(ABSENCE_GRACE_MS * 3);
+
+    expect(pvp.abandonGame).toHaveBeenCalledTimes(1);
+    expect(pvp.flagGame).not.toHaveBeenCalled();
+  });
+
+  it("re-arms clocks of timed games only after a restart", async () => {
+    pvp.findActivePvpGames.mockResolvedValue([
+      { ...pvpGame, id: "timed", clockInitialMs: 60_000 },
+      { ...pvpGame, id: "untimed", clockInitialMs: null },
+    ]);
+    games.getGameById.mockResolvedValue({
+      ...timedGame(0, 60_000),
+      id: "timed",
+    });
+
+    await gateway.afterInit();
+    await jest.advanceTimersByTimeAsync(0);
+
+    expect(games.getGameById).toHaveBeenCalledTimes(1);
+    expect(pvp.flagGame).toHaveBeenCalledWith("timed");
   });
 });

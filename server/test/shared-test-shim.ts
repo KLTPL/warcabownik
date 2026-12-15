@@ -5,12 +5,17 @@
 // that value-imports from it (not just types) compiles to a native ESM
 // `require()`/`import` that ts-jest's CommonJS test runtime can't load. Since
 // the only runtime (non type-only) exports backend code needs from the
-// shared package are the `Side` and `SocketEvents` enums and
+// shared package are the `Side`, `SocketStatus` and `SocketEvents` enums and
 // `MATCHMAKING_TIME_CONTROL`, this shim re-declares just those here, under a
 // package boundary jest can execute as CommonJS. Keep their values identical to packages/shared/src/index.ts.
 export enum Side {
   WHITE = "WHITE",
   BLACK = "BLACK",
+}
+
+export enum SocketStatus {
+  SUCCESS = "SUCCESS",
+  ERROR = "ERROR",
 }
 
 export enum SocketEvents {
