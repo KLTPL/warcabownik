@@ -26,6 +26,7 @@ import {
 } from "src/friends/friendship.utils";
 import { PvpGameService } from "src/game/pvp-game.service";
 import { GAME_INVITE_TTL_MS } from "src/game/game.constants";
+import type { TimeControl } from "@warcabownik/shared";
 import {
   GameInviteDto,
   GameInviteListDto,
@@ -58,12 +59,13 @@ export class GameInvitesService {
 
   /**
    * Invites a friend, replacing an invite to them still pending; with no
-   * friend, creates a link invite.
+   * friend, creates a link invite. A null clock makes the game untimed.
    */
   async create(
     me: string,
     friendId: string | undefined,
     side: InviteSide,
+    timeControl: TimeControl | null,
   ): Promise<GameInviteDto> {
     if (friendId !== undefined) {
       await this.assertFriends(me, friendId);
@@ -74,6 +76,8 @@ export class GameInvitesService {
         senderId: me,
         recipientId: friendId ?? null,
         senderSide: side,
+        clockInitialMs: timeControl?.initialMs ?? null,
+        clockIncrementMs: timeControl?.incrementMs ?? null,
         expiresAt: new Date(Date.now() + GAME_INVITE_TTL_MS),
       },
       include: WITH_PLAYERS,
@@ -142,6 +146,7 @@ export class GameInvitesService {
               invite.senderId,
               me,
               invite.senderSide,
+              timeControlOfInvite(invite),
             ),
           },
         },
@@ -291,12 +296,19 @@ function assertPending(invite: GameInvite): void {
   }
 }
 
+function timeControlOfInvite(invite: GameInvite): TimeControl | null {
+  const { clockInitialMs, clockIncrementMs } = invite;
+  if (clockInitialMs === null || clockIncrementMs === null) return null;
+  return { initialMs: clockInitialMs, incrementMs: clockIncrementMs };
+}
+
 function toDto(invite: InviteWithPlayers): GameInviteDto {
   return {
     id: invite.id,
     sender: invite.sender,
     recipient: invite.recipient,
     senderSide: invite.senderSide,
+    timeControl: timeControlOfInvite(invite),
     status: effectiveStatus(invite),
     gameId: invite.gameId,
     expiresAt: invite.expiresAt,

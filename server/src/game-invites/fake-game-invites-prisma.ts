@@ -17,6 +17,8 @@ type CreatedGame = {
   whitePlayerId: string;
   blackPlayerId: string;
   boardStateJson: string;
+  clockInitialMs?: number | null;
+  clockIncrementMs?: number | null;
 };
 type InviteData = Partial<GameInvite> & {
   game?: { create: Omit<CreatedGame, "id"> };
@@ -82,6 +84,8 @@ export function createFakeGameInvitesPrisma(initialUsers: User[]) {
         id: `invite-${nextId++}`,
         recipientId: null,
         senderSide: InviteSide.RANDOM,
+        clockInitialMs: null,
+        clockIncrementMs: null,
         status: GameInviteStatus.PENDING,
         gameId: null,
         createdAt: now,

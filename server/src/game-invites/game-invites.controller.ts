@@ -22,7 +22,10 @@ import { JwtAuthGuard } from "src/auth/guards/jwt-auth.guard";
 import { CurrentUser } from "src/auth/decorators/current-user.decorator";
 import type { AuthUser } from "src/auth/auth.types";
 import { GameInvitesService } from "./game-invites.service";
-import { CreateGameInviteDto } from "./dto/game-invite-requests.dto";
+import {
+  CreateGameInviteDto,
+  timeControlOf,
+} from "./dto/game-invite-requests.dto";
 import {
   GameInviteDto,
   GameInviteListDto,
@@ -58,6 +61,7 @@ export class GameInvitesController {
       user.id,
       dto.friendId,
       dto.side ?? InviteSide.RANDOM,
+      timeControlOf(dto),
     );
   }
 

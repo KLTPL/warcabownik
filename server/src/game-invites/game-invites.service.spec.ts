@@ -63,8 +63,9 @@ afterEach(() => {
 });
 
 const inviteBob = (side: InviteSide = InviteSide.WHITE) =>
-  invites.create("alice", "bob", side);
-const createLink = () => invites.create("alice", undefined, InviteSide.RANDOM);
+  invites.create("alice", "bob", side, null);
+const createLink = () =>
+  invites.create("alice", undefined, InviteSide.RANDOM, null);
 
 const expectUpdateTo = (userId: string, payload: object) =>
   expect(notify.gameInviteUpdated).toHaveBeenCalledWith(
@@ -97,7 +98,7 @@ describe("GameInvitesService.create", () => {
     if (status) relate("alice", "carol", status);
 
     await expect(
-      invites.create("alice", "carol", InviteSide.WHITE),
+      invites.create("alice", "carol", InviteSide.WHITE, null),
     ).rejects.toThrow(new ForbiddenException("NotFriends"));
   });
 
@@ -105,7 +106,7 @@ describe("GameInvitesService.create", () => {
     relate("carol", "alice", FriendshipStatus.BLOCKED);
 
     await expect(
-      invites.create("alice", "carol", InviteSide.WHITE),
+      invites.create("alice", "carol", InviteSide.WHITE, null),
     ).rejects.toThrow(new NotFoundException("UserNotFound"));
   });
 
@@ -113,8 +114,22 @@ describe("GameInvitesService.create", () => {
     relate("alice", "carol", FriendshipStatus.BLOCKED);
 
     await expect(
-      invites.create("alice", "carol", InviteSide.WHITE),
+      invites.create("alice", "carol", InviteSide.WHITE, null),
     ).rejects.toThrow(new ConflictException("UserBlocked"));
+  });
+
+  it("keeps the clock it was given, or none", async () => {
+    const timed = await invites.create("alice", "bob", InviteSide.WHITE, {
+      initialMs: 180_000,
+      incrementMs: 2_000,
+    });
+    const untimed = await createLink();
+
+    expect(timed.timeControl).toEqual({
+      initialMs: 180_000,
+      incrementMs: 2_000,
+    });
+    expect(untimed.timeControl).toBeNull();
   });
 
   it("replaces an invite to the same friend still pending", async () => {
@@ -159,6 +174,30 @@ describe("GameInvitesService.accept", () => {
         by: BOB,
       });
     }
+  });
+
+  it("starts the game on the invite's clock", async () => {
+    const invite = await invites.create("alice", "bob", InviteSide.WHITE, {
+      initialMs: 60_000,
+      incrementMs: 0,
+    });
+
+    await invites.accept("bob", invite.id);
+
+    expect(fake.games()[0]).toMatchObject({
+      clockInitialMs: 60_000,
+      clockIncrementMs: 0,
+      whiteClockMs: 60_000,
+      blackClockMs: 60_000,
+    });
+  });
+
+  it("starts an untimed game from an untimed invite", async () => {
+    const invite = await inviteBob();
+
+    await invites.accept("bob", invite.id);
+
+    expect(fake.games()[0].clockInitialMs).toBeUndefined();
   });
 
   it("lets anyone with the link play the sender", async () => {
@@ -301,7 +340,12 @@ describe("GameInvitesService.listIncoming", () => {
   it("lists open invites, newest first", async () => {
     relate("carol", "bob", FriendshipStatus.ACCEPTED);
     const fromAlice = await inviteBob();
-    const fromCarol = await invites.create("carol", "bob", InviteSide.BLACK);
+    const fromCarol = await invites.create(
+      "carol",
+      "bob",
+      InviteSide.BLACK,
+      null,
+    );
 
     const { invites: open } = await invites.listIncoming("bob");
 
@@ -313,7 +357,7 @@ describe("GameInvitesService.listIncoming", () => {
     relate("carol", "bob", FriendshipStatus.ACCEPTED);
     const declined = await inviteBob();
     await invites.decline("bob", declined.id);
-    await invites.create("carol", "bob", InviteSide.BLACK);
+    await invites.create("carol", "bob", InviteSide.BLACK, null);
     jest.setSystemTime(Date.now() + GAME_INVITE_TTL_MS + 1);
 
     expect((await invites.listIncoming("bob")).invites).toEqual([]);

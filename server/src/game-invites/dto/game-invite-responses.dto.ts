@@ -11,6 +11,14 @@ export enum InviteStatus {
   EXPIRED = "EXPIRED",
 }
 
+export class TimeControlDto {
+  @ApiProperty({ description: "Time per player, in ms" })
+  initialMs!: number;
+
+  @ApiProperty({ description: "Time added after each turn, in ms" })
+  incrementMs!: number;
+}
+
 export class GameInviteDto {
   @ApiProperty()
   id!: string;
@@ -31,6 +39,13 @@ export class GameInviteDto {
     description: "Side the sender plays; RANDOM is decided on accept",
   })
   senderSide!: InviteSide;
+
+  @ApiProperty({
+    type: TimeControlDto,
+    nullable: true,
+    description: "The game's clock; null for an untimed game",
+  })
+  timeControl!: TimeControlDto | null;
 
   @ApiProperty({ enum: InviteStatus, enumName: "GameInviteStatus" })
   status!: InviteStatus;
