@@ -6,6 +6,7 @@ import {
   type ClientToServerEvents,
   SocketEvents,
   SocketStatus,
+  type GameClock,
   type GameState,
   type PlayerPresencePayload,
   Side,
@@ -67,6 +68,10 @@ export function useGame(gameId: string | undefined) {
   const [opponentAwayUntil, setOpponentAwayUntil] = useState<number | null>(
     null
   );
+  // Null for an untimed game. Counted down from `clockReceivedAt`, when the
+  // state arrived, not from server timestamps a skewed client clock would misread.
+  const [clock, setClock] = useState<GameClock | null>(null);
+  const [clockReceivedAt, setClockReceivedAt] = useState(0);
   const [board, setBoard] = useState<Board>(getInitialBoard);
   const [selectedPiece, setSelectedPiece] = useState<BoardPosition | null>(
     null
@@ -122,6 +127,8 @@ export function useGame(gameId: string | undefined) {
       const show = () => {
         setBoard(numericBoard);
         setTurn(updatedGame.turn);
+        setClock(updatedGame.clock);
+        setClockReceivedAt(Date.now());
         setAwaitingServer(false);
         if (updatedGame.status) setGameStatus(updatedGame.status);
         if (updatedGame.winnerId !== undefined) setWinner(updatedGame.winnerId);
@@ -232,6 +239,9 @@ export function useGame(gameId: string | undefined) {
     isPvp,
     opponentName,
     isMyTurn,
+    turn,
+    clock,
+    clockReceivedAt,
     opponentAwayUntil,
     handleSquareClick,
   };

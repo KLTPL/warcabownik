@@ -100,7 +100,10 @@
     "abandonedTitle": "Game abandoned",
     "opponentLeft": "Your opponent left the game.",
     "youLeft": "You were away for too long.",
-    "abandonedNoWinner": "A player left before the game was decided."
+    "abandonedNoWinner": "A player left before the game was decided.",
+    "timeLeft": "Time left: {{time}}",
+    "timeoutWin": "Your opponent ran out of time.",
+    "timeoutLoss": "You ran out of time."
   },
   "board": {
     "label": "Checkers board",
@@ -287,14 +290,18 @@
     "view": "View",
     "toastAcceptedTitle": "Invite accepted",
     "toastAcceptedBody": "{{username}} is waiting for you in the game.",
-    "play": "Play"
+    "play": "Play",
+    "timeControl": "Clock",
+    "untimed": "Untimed",
+    "timeControlFact": "Clock: {{time}}"
   },
   "matchmaking": {
     "findMatch": "Find a match",
     "pageTitle": "Find a match",
     "searching": "Looking for an opponent…",
     "elapsed": "Searching for {{time}}",
-    "cancel": "Cancel search"
+    "cancel": "Cancel search",
+    "timeControl": "Games are played {{time}}: {{minutes}} min each, plus {{seconds}} s per move."
   },
   "errors": {
     "InvalidCredentials": "Wrong email or password",
@@ -339,6 +346,8 @@
     "GameInviteNotFound": "This invite doesn't exist",
     "GameInviteExpired": "This invite has expired",
     "GameInviteNotPending": "This invite is no longer open",
-    "CannotAcceptOwnInvite": "You can't accept your own invite"
+    "CannotAcceptOwnInvite": "You can't accept your own invite",
+    "TimeExpired": "Your time has run out",
+    "InvalidTimeControl": "That clock isn't available"
   }
 }

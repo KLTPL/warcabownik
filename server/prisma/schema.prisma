@@ -126,6 +126,10 @@ model GameInvite {
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 
+  /// The game's clock; both null for an untimed game.
+  clockInitialMs   Int?
+  clockIncrementMs Int?
+
   @@index([recipientId, status])
   @@index([senderId, status])
 }
@@ -146,6 +150,16 @@ model Game {
   winnerId String?
 
   boardStateJson String @default("[]")
+
+  /// Fischer clock; both null for an untimed game (every game vs the AI).
+  clockInitialMs   Int?
+  clockIncrementMs Int?
+  /// Time left per side as of `turnStartedAt`. 0 means that side lost on
+  /// time: a move at 0 is refused, so a legal move always leaves some.
+  whiteClockMs     Int?
+  blackClockMs     Int?
+  /// When the side to move started thinking.
+  turnStartedAt    DateTime?
 
   moves  Move[]
   invite GameInvite?

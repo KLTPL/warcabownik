@@ -14,6 +14,7 @@ import { ErrorAlert } from "@/components/ErrorAlert";
 import { UserListItem } from "@/components/friends/UserListItem";
 import { InviteToGameDialog } from "@/components/multiplayer/InviteToGameDialog";
 import { viewerSideText } from "@/components/multiplayer/sideText";
+import { timeControlText } from "@/lib/timeControl";
 import { useGameInviteActions } from "@/hooks/useGameInviteActions";
 import { useFriendsControllerList } from "../../api/endpoints/friends/friends";
 import { useGameInvitesControllerListIncoming } from "../../api/endpoints/game-invites/game-invites";
@@ -56,7 +57,7 @@ export function MultiplayerCard() {
                 <UserListItem
                   key={invite.id}
                   username={invite.sender.username}
-                  subtitle={viewerSideText(t, invite.senderSide, false)}
+                  subtitle={`${viewerSideText(t, invite.senderSide, false)} · ${timeControlText(t, invite.timeControl)}`}
                 >
                   <Button
                     size="sm"

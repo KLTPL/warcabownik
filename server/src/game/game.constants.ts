@@ -44,5 +44,9 @@ export const CORS_ORIGIN = [
 ];
 /** How long a PvP player may be away before the game ends without them. */
 export const ABSENCE_GRACE_MS = 60_000;
+/** Bounds of an invite's clock: its time per player and its increment. */
+export const CLOCK_INITIAL_MIN_MS = 60_000;
+export const CLOCK_INITIAL_MAX_MS = 60 * 60_000;
+export const CLOCK_INCREMENT_MAX_MS = 60_000;
 /** How long a game invite can be accepted, both in-app and as a link. */
 export const GAME_INVITE_TTL_MS = 15 * 60_000;

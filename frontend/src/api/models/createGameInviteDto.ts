@@ -12,4 +12,16 @@ export interface CreateGameInviteDto {
   friendId?: string;
   /** Side the sender plays; RANDOM is decided on accept. */
   side?: InviteSide;
+  /**
+     * Time per player in ms. Send with clockIncrementMs, or neither for an untimed game.
+     * @minimum 60000
+     * @maximum 3600000
+     */
+  clockInitialMs?: number;
+  /**
+     * Time added after each turn, in ms.
+     * @minimum 0
+     * @maximum 60000
+     */
+  clockIncrementMs?: number;
 }

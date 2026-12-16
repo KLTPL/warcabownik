@@ -3,6 +3,7 @@ import { AiService } from "../ai/ai.service";
 import { GameValidatorService } from "./game-validator.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { GameStatus } from "../../generated/prisma/enums";
+import { Prisma } from "../../generated/prisma/client";
 import { BOARD_SIZE, EMPTY_SQUARE } from "./game.constants";
 import { Side } from "@warcabownik/shared";
 
@@ -163,6 +164,7 @@ describe("GameService.playTurn", () => {
     turn: Side.BLACK,
     whiteUsername: "Human",
     blackUsername: blackPlayerId ? "Rival" : null,
+    clock: null,
   });
 
   beforeEach(() => {
@@ -239,9 +241,7 @@ describe("GameService turn reporting", () => {
         findUnique: jest.fn(),
         update: jest.fn(({ data }: { data: Record<string, unknown> }) => ({
           ...storedGame([]),
-          boardStateJson: data.boardStateJson,
-          status: data.status,
-          winnerId: data.winnerId,
+          ...data,
           whitePlayer: { username: "Alice" },
           blackPlayer: { username: "Bob" },
         })),
@@ -321,5 +321,114 @@ describe("GameService turn reporting", () => {
 
     expect(canContinueCapture).toBe(true);
     expect(game.turn).toBe(Side.WHITE);
+  });
+
+  describe("clocks", () => {
+    const T0 = new Date("2026-12-15T12:00:00Z");
+    const timedGame = (board: string[][], whiteMs: number, moves = []) => ({
+      ...storedGame(board, moves),
+      clockInitialMs: 60_000,
+      clockIncrementMs: 2_000,
+      whiteClockMs: whiteMs,
+      blackClockMs: 60_000,
+      turnStartedAt: T0,
+    });
+    const at = (ms: number) => jest.useFakeTimers({ now: T0.getTime() + ms });
+    const written = () =>
+      (
+        prisma.game.update.mock.calls[0] as [{ data: object; where: object }]
+      )[0];
+
+    afterEach(() => jest.useRealTimers());
+
+    it("takes the thinking time off the mover and adds the increment", async () => {
+      const stored = timedGame(boardWith({ b3: "w", a8: "b" }), 60_000);
+      prisma.game.findUnique.mockResolvedValue(stored);
+      prisma.game.update.mockImplementation(
+        ({ data }: { data: Record<string, unknown> }) => ({
+          ...stored,
+          ...data,
+          whitePlayer: null,
+          blackPlayer: null,
+        }),
+      );
+      at(10_000);
+
+      const { game } = await service.applyMove("game-1", "human-1", {
+        fromPosition: "b3",
+        toPosition: "c4",
+      });
+
+      expect(written().where).toEqual({
+        id: "game-1",
+        status: GameStatus.IN_PROGRESS,
+      });
+      expect(written().data).toMatchObject({
+        whiteClockMs: 52_000,
+        blackClockMs: 60_000,
+        turnStartedAt: new Date(T0.getTime() + 10_000),
+      });
+      expect(game.clock).toEqual({
+        initialMs: 60_000,
+        incrementMs: 2_000,
+        whiteMs: 52_000,
+        blackMs: 60_000,
+      });
+    });
+
+    it("refuses a move made after the mover's time ran out", async () => {
+      prisma.game.findUnique.mockResolvedValue(
+        timedGame(boardWith({ b3: "w", a8: "b" }), 5_000),
+      );
+      at(5_000);
+
+      await expect(
+        service.applyMove("game-1", "human-1", {
+          fromPosition: "b3",
+          toPosition: "c4",
+        }),
+      ).rejects.toThrow("TimeExpired");
+      expect(prisma.game.update).not.toHaveBeenCalled();
+    });
+
+    it("refuses a move to a game that ended since it was read", async () => {
+      prisma.game.findUnique.mockResolvedValue(
+        storedGame(boardWith({ b3: "w", a8: "b" })),
+      );
+      prisma.game.update.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError("not found", {
+          code: "P2025",
+          clientVersion: "test",
+        }),
+      );
+
+      await expect(
+        service.applyMove("game-1", "human-1", {
+          fromPosition: "b3",
+          toPosition: "c4",
+        }),
+      ).rejects.toThrow("GameAlreadyFinished");
+    });
+
+    it("runs only the side to move's clock in the state", async () => {
+      prisma.game.findUnique.mockResolvedValue(
+        timedGame(boardWith({ b3: "w", a8: "b" }), 30_000),
+      );
+      at(40_000);
+
+      await expect(service.getGameById("game-1")).resolves.toMatchObject({
+        clock: { whiteMs: 0, blackMs: 60_000 },
+      });
+    });
+
+    it("reports no clock for an untimed game", async () => {
+      prisma.game.findUnique.mockResolvedValue(
+        storedGame(boardWith({ b3: "w", a8: "b" })),
+      );
+
+      await expect(service.getGameById("game-1")).resolves.toMatchObject({
+        clock: null,
+      });
+    });
   });
 });

@@ -8,6 +8,7 @@ import {
   gameInvitesControllerCreate,
   gameInvitesControllerDecline,
 } from "../api/endpoints/game-invites/game-invites";
+import type { TimeControl } from "@warcabownik/shared";
 import type { GameInviteDto, InviteSide } from "../api/models";
 
 /**
@@ -42,13 +43,22 @@ export function useGameInviteActions() {
   return {
     error,
     isBusy: (action: string, id: string) => busy === `${action}:${id}`,
-    /** No friend: a link invite. Resolves to null when the server refused. */
+    /**
+     * No friend: a link invite; no clock: an untimed game. Resolves to null
+     * when the server refused.
+     */
     create: (
       side: InviteSide,
-      friendId?: string
+      friendId?: string,
+      timeControl: TimeControl | null = null
     ): Promise<GameInviteDto | null> =>
       run(`create:${friendId ?? "link"}`, () =>
-        gameInvitesControllerCreate({ side, friendId })
+        gameInvitesControllerCreate({
+          side,
+          friendId,
+          clockInitialMs: timeControl?.initialMs,
+          clockIncrementMs: timeControl?.incrementMs,
+        })
       ),
     /** Resolves to the accepted invite, carrying the new game's id. */
     accept: (inviteId: string): Promise<GameInviteDto | null> =>

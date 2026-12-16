@@ -38,6 +38,7 @@ import {
 import { AiService } from "src/ai/ai.service";
 import { WithSocketUser } from "src/auth/auth.types";
 import { GamePresence } from "./game-presence";
+import { GameClockWatcher } from "./game-clock-watcher";
 
 /** Set on connect when the handshake carried a valid access token. */
 interface SocketData {
@@ -102,18 +103,23 @@ export class GameGateway
     private readonly pvpGames: PvpGameService,
     private readonly presence: GamePresence,
     private readonly jwtService: JwtService,
+    private readonly clocks: GameClockWatcher,
   ) {}
 
   /**
-   * Countdowns live in memory, so after a restart (or the host waking from
-   * sleep) every PvP game in progress starts one for both players.
-   * Reconnecting clients rejoin and stop theirs.
+   * Countdowns and clock timers live in memory, so after a restart (or the
+   * host waking from sleep) every PvP game in progress starts an absence
+   * countdown for both players, and timed ones their clock again.
+   * Reconnecting clients rejoin and stop their countdown.
    */
   async afterInit(): Promise<void> {
     const games = await this.pvpGames.findActivePvpGames();
     for (const game of games) {
       for (const userId of [game.whitePlayerId, game.blackPlayerId]) {
         if (userId) this.markAway(game.id, userId);
+      }
+      if (game.clockInitialMs !== null) {
+        this.watchClock(await this.gameService.getGameById(game.id));
       }
     }
   }
@@ -152,6 +158,7 @@ export class GameGateway
 
       if (isPvp) {
         this.trackPresence(client, game);
+        this.watchClock(game);
         return;
       }
 
@@ -192,6 +199,7 @@ export class GameGateway
       this.server
         .to(data.gameId)
         .emit(SocketEvents.GAME_STATE_UPDATE, updatedGame);
+      this.watchClock(updatedGame);
       if (updatedGame.status !== "IN_PROGRESS") {
         this.presence.clearGame(data.gameId);
       }
@@ -255,6 +263,26 @@ export class GameGateway
     });
   }
 
+  /** Ends the game for whoever runs out of time; tells the room. */
+  private watchClock(game: GameState): void {
+    this.clocks.watch(
+      game,
+      (ended) => {
+        this.presence.clearGame(ended.id);
+        this.logger.log(`Game ${ended.id} ended on time`);
+        this.server.to(ended.id).emit(SocketEvents.GAME_STATE_UPDATE, ended);
+      },
+      (error) => {
+        // The game stays in progress; the next move, join or restart arms
+        // its clock again.
+        this.logger.error(
+          `Failed to end game ${game.id} on time`,
+          error instanceof Error ? error.stack : String(error),
+        );
+      },
+    );
+  }
+
   private async endForAbsence(gameId: string, absentId: string) {
     const game = await this.gameService.getGameById(gameId);
     const opponentId = opponentOf(game, absentId);
@@ -264,6 +292,7 @@ export class GameGateway
         : null;
     const ended = await this.pvpGames.abandonGame(gameId, stayed);
     this.presence.clearGame(gameId);
+    this.clocks.clear(gameId);
     if (ended) {
       this.logger.log(`Game ${gameId} abandoned by ${absentId}`);
       this.server.to(gameId).emit(SocketEvents.GAME_STATE_UPDATE, ended);
